@@ -67,6 +67,25 @@
     </div>
   </div>
 
+  <!-- Модальное окно сравнения «Я vs Мой кумир» -->
+  <div id="celebCompareModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md hidden">
+    <div class="liquid w-full max-w-lg p-5 sm:p-6 rounded-3xl border border-purple-500/40 space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b border-white/10 pb-2">
+        <strong class="text-sm sm:text-base text-white font-h" id="ccModalTitle">Сравнение спектра</strong>
+        <button type="button" onclick="document.getElementById('celebCompareModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl px-2">&times;</button>
+      </div>
+      <div id="ccModalRole" class="text-indigo-300 font-semibold"></div>
+      <div class="p-3 rounded-2xl bg-slate-900/90 space-y-1.5">
+        <div><strong class="text-purple-300">🎨 Спектр личности:</strong> <span id="ccModalColors" class="text-white font-bold"></span></div>
+        <div><strong class="text-emerald-300">🧬 Ваш текущий выбор:</strong> <span id="ccModalMyColors" class="text-slate-200"></span></div>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 space-y-1.5">
+        <strong class="text-amber-300 block">💡 В чём вы похожи и как развить эти качества в школе:</strong>
+        <p id="ccModalAdvice" class="text-slate-200 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно QR-кода для класса (для проектора) -->
   <div id="qrClassModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/90 backdrop-blur-md hidden">
     <div class="liquid w-full max-w-md p-6 rounded-3xl border border-indigo-500/40 text-center space-y-4">
@@ -89,7 +108,7 @@
       <button type="button" onclick="toggleSupportChat()" class="text-slate-400 hover:text-white text-lg px-2">&times;</button>
     </div>
     <div id="supportMessages" class="overflow-y-auto flex-grow my-2 space-y-2 text-xs pr-1">
-      <div class="p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20 text-slate-300">Здравствуйте! Каждый ваш шаг сохраняется в облако автоматически. В «Тест & Профиль» доступен поиск среди 600 известных личностей по цветовому спектру!</div>
+      <div class="p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20 text-slate-300">Здравствуйте! Нажмите на любую из 600 личностей, чтобы сравнить ваш спектр, или ставьте ⭐ ВУЗам на карте в свой шорт-лист поступления!</div>
     </div>
     <div class="flex gap-1.5 pt-2 border-t border-white/10">
       <input type="text" id="supportInput" onkeydown="if(event.key==='Enter') sendSupportMessage()" placeholder="Ваш вопрос..." class="flex-grow px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
@@ -225,7 +244,7 @@
           <span id="resBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Совпадение: 100%</span>
           <div class="flex gap-2 flex-wrap">
             <button type="button" onclick="downloadPass()" class="text-xs px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">Pass</button>
-            <button type="button" onclick="generatePdfReport()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">PDF</button>
+            <button type="button" onclick="generatePdfReport()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">PDF Отчёт</button>
             <button type="button" onclick="copyShareText()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold shadow">Поделиться результатом</button>
           </div>
         </div>
@@ -278,7 +297,7 @@
       </div>
     </div>
 
-    <!-- БАЗА 600 ИЗВЕСТНЫХ ЛИЧНОСТЕЙ С ПОИСКОМ ЧЕРЕЗ ЛУПУ И АВТО-СБРОСОМ ФИЛЬТРА -->
+    <!-- БАЗА 600 ИЗВЕСТНЫХ ЛИЧНОСТЕЙ С ПОИСКОМ ЧЕРЕЗ ЛУПУ И КАРТОЧКОЙ СРАВНЕНИЯ -->
     <div class="liquid p-5 sm:p-6 rounded-3xl mt-6 border border-purple-500/30 space-y-4">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-white/10 pb-3">
         <div>
@@ -306,7 +325,7 @@
       </div>
 
       <div class="flex justify-between items-center text-[11px] text-slate-400">
-        <span>Введите любое имя в поиск — фильтр автоматически ищет по всем 600 персонам</span>
+        <span>Нажмите на любую карточку, чтобы сравнить себя с этой личностью</span>
         <span>Найдено в базе: <strong id="celebCountTxt" class="text-purple-300">600</strong> из 600</span>
       </div>
 
@@ -314,10 +333,10 @@
     </div>
   </main>
 
-  <!-- ВКЛАДКА 2: ЧЕРНАЯ КАРТА МИРА + АТЛАС 1100+ ВУЗОВ (38 СТРАН + ФИЛЬТРЫ ПО АРХЕТИПУ И ЯЗЫКУ) -->
+  <!-- ВКЛАДКА 2: ЧЕРНАЯ КАРТА МИРА + АТЛАС 1100+ ВУЗОВ (БЕЗ ФЛАГОВ + ШОРТ-ЛИСТ ИЗБРАННОГО + ФИЛЬТР ГРАНТОВ) -->
   <section id="viewAtlas" class="max-w-6xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-4">
     <div class="text-center">
-      <span class="text-[10px] uppercase font-bold tracking-widest text-sky-400 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/20">38 Стран мира • 1100+ Учебных заведений • Фильтры по цвету и языку</span>
+      <span class="text-[10px] uppercase font-bold tracking-widest text-sky-400 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/20">38 Стран мира • 1100+ Учебных заведений • Шорт-лист и Гранты</span>
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white mt-2">Глобальная карта и Атлас 1100+ ВУЗов</h2>
       <p class="text-xs text-slate-400 mt-1">Нажмите на страну, город или светящуюся точку на карте — откроется полный список ВУЗов этой локации.</p>
     </div>
@@ -328,6 +347,7 @@
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="resetWorldMapView()" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">🌍 Весь мир</button>
           <button type="button" onclick="filterMapByMyArch()" class="px-2.5 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold text-[11px]">✨ ВУЗы под мой архетип</button>
+          <button type="button" onclick="toggleSavedUnisDrawer()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[11px]">⭐ Избранное (<span id="savedUnisCount">0</span>)</button>
           <select id="mapArchFilterSelect" onchange="filterMapMarkers()" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px] font-semibold">
             <option value="all">🎨 Все цвета / профили</option>
             <option value="blue">🔵 Архитектор (ИТ и Инженерия)</option>
@@ -338,10 +358,13 @@
           </select>
           <select id="mapLangFilterSelect" onchange="filterMapMarkers()" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px] font-semibold">
             <option value="all">🗣️ Все языки обучения</option>
-            <option value="Русский">🇷🇺 Русский язык</option>
-            <option value="Английский">🌐 Английский язык</option>
-            <option value="Китайский">🇨🇳 Китайский язык</option>
+            <option value="Русский">Русский язык</option>
+            <option value="Английский">Английский язык</option>
+            <option value="Китайский">Китайский язык</option>
           </select>
+          <label class="px-2.5 py-1 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 font-semibold text-[11px] flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="mapGrantOnlyChk" onchange="filterMapMarkers(); applyAtlasFilters()"> 🎓 Бюджет / Гранты
+          </label>
         </div>
         <div class="flex items-center gap-2 text-[10px] text-slate-300">
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Финансы</span>
@@ -353,7 +376,7 @@
 
       <div id="worldUniMap"></div>
 
-      <!-- Сводка по странам -->
+      <!-- Сводка по странам (без флагов) -->
       <div class="space-y-1.5">
         <div class="flex justify-between items-center text-[11px] text-slate-400">
           <span>🌐 Страны на карте (нажмите на страну, чтобы открыть её ВУЗы):</span>
@@ -361,6 +384,15 @@
         </div>
         <div id="countryChipsContainer" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1"></div>
       </div>
+    </div>
+
+    <!-- Выдвижной Шорт-лист избранных ВУЗов -->
+    <div id="savedUnisDrawer" class="liquid p-4 rounded-2xl border border-amber-500/40 hidden space-y-2.5 text-xs">
+      <div class="flex justify-between items-center">
+        <strong class="text-amber-300 font-bold">⭐ Мой шорт-лист поступления (сохраняется в Резюме CV):</strong>
+        <button type="button" onclick="toggleSavedUnisDrawer()" class="text-slate-400 hover:text-white underline">Скрыть</button>
+      </div>
+      <div id="savedUnisGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
     </div>
 
     <!-- Выдвижная панель выбранной Страны / Города -->
@@ -397,10 +429,10 @@
       <button type="button" onclick="setAtlasFilterRegion('all')" id="arf-all" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">Все (1100+)</button>
       <button type="button" onclick="setAtlasFilterRegion('Россия')" id="arf-Россия" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">🎓 Россия</button>
       <button type="button" onclick="setAtlasFilterRegion('Колледж')" id="arf-Колледж" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">🍳 Колледжи</button>
-      <button type="button" onclick="setAtlasFilterRegion('Европа')" id="arf-Европа" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">🇪🇺 Европа и Балканы</button>
-      <button type="button" onclick="setAtlasFilterRegion('Азия')" id="arf-Азия" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">🌏 Азия (Китай/Сингапур/Малайзия)</button>
-      <button type="button" onclick="setAtlasFilterRegion('Ближний Восток')" id="arf-Ближний Восток" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">🕌 ОАЭ / Катар / Оман</button>
-      <button type="button" onclick="setAtlasFilterRegion('Америка и Африка')" id="arf-Америка и Африка" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">🌎 Америка / Африка</button>
+      <button type="button" onclick="setAtlasFilterRegion('Европа')" id="arf-Европа" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">Европа и Балканы</button>
+      <button type="button" onclick="setAtlasFilterRegion('Азия')" id="arf-Азия" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">Азия (Китай/Сингапур/Малайзия)</button>
+      <button type="button" onclick="setAtlasFilterRegion('Ближний Восток')" id="arf-Ближний Восток" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">ОАЭ / Катар / Оман</button>
+      <button type="button" onclick="setAtlasFilterRegion('Америка и Африка')" id="arf-Америка и Африка" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">Америка / Африка</button>
     </div>
 
     <div class="text-right text-xs text-slate-400">Найдено в каталоге: <strong id="atlasCountTxt" class="text-indigo-400">1105</strong></div>
@@ -434,10 +466,10 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 4: Симулятор 1 дня (20 профессий × 10 этапов + Режим стресса 15 сек) -->
+  <!-- ВКЛАДКА 4: Симулятор 1 дня (20 профессий × 10 этапов + Режим стресса + Сюжетные развилки + Медали смен) -->
   <section id="viewDaySim" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden">
     <div class="text-center mb-6">
-      <span class="text-[10px] uppercase font-bold tracking-widest text-pink-400 bg-pink-500/10 px-3 py-1 rounded-full border border-pink-500/20">20 Профессий • 10 Этапов • Режим стресса 15 сек</span>
+      <span class="text-[10px] uppercase font-bold tracking-widest text-pink-400 bg-pink-500/10 px-3 py-1 rounded-full border border-pink-500/20">20 Профессий • 10 Этапов • Секретные развилки • Режим стресса</span>
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white mt-2">Симулятор: 1 день из жизни профессии</h2>
       <p class="text-xs sm:text-sm text-slate-400 mt-1">Каждый ваш поступок на смене окрашен в цвет стиля работы (🔴 Лидерство, 🔵 Аналитика, 🟢 Эмпатия, 🟠 Практика).</p>
     </div>
@@ -472,6 +504,7 @@
         <div class="p-4 rounded-2xl bg-slate-900/90 border border-pink-500/30 space-y-2">
           <div class="flex justify-between items-center flex-wrap gap-2">
             <span id="dsTimeBadge" class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 font-bold text-[11px]">08:00 • Этап 1</span>
+            <span id="dsBonusEventBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">🌟 Секретная развилка!</span>
             <span id="dsTimerBadge" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[11px] animate-pulse">⏱️ Осталось: 15 сек</span>
             <span id="dsStepCounter" class="text-xs text-slate-400 font-bold">Этап 1 из 10</span>
           </div>
@@ -554,14 +587,29 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 6: ОГЭ/ЕГЭ + ОЛИМПИАДЫ БВИ + ЧЕК-ЛИСТ ПО КЛАССАМ (7–11) + СТИПЕНДИЯ -->
+  <!-- ВКЛАДКА 6: ОГЭ/ЕГЭ + ОБРАТНЫЙ КАЛЬКУЛЯТОР ОТ ВУЗА + ОЛИМПИАДЫ БВИ + ЧЕК-ЛИСТ 7–11 КЛ. -->
   <section id="viewExamHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
     <div class="text-center">
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Калькулятор ОГЭ / ЕГЭ, Олимпиады БВИ & План 7–11 кл.</h2>
-      <p class="text-xs text-slate-400 mt-1">Единый центр расчёта конкурсных баллов, цветового кода предметов, права на БВИ, стипендии и плана по классу.</p>
+      <p class="text-xs text-slate-400 mt-1">Единый центр расчёта конкурсных баллов, проходных баллов целевого вуза, права на БВИ и плана по классу.</p>
     </div>
 
     <div class="liquid p-5 rounded-3xl max-w-3xl mx-auto space-y-4">
+      <!-- Обратный калькулятор: От вуза мечты к баллам -->
+      <div class="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-indigo-300">🎓 Цель поступления (автоподбор баллов):</span>
+        <select id="targetUniPreset" onchange="applyTargetUniPreset()" class="w-full sm:w-80 p-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold">
+          <option value="">— Выберите ВУЗ мечты для расчёта —</option>
+          <option value="mipt">МФТИ (Физтех) • Проходной ~292 б. (Мат+Физ/Инф)</option>
+          <option value="sechenov">Первый МГМУ им. Сеченова • Проходной ~278 б. (Хим+Био)</option>
+          <option value="mgimo">МГИМО МИД России • Проходной ~288 б. (Ист+Англ)</option>
+          <option value="hse">НИУ ВШЭ (ФКН / Экономика) • Проходной ~285 б. (Мат+Инф)</option>
+          <option value="msu">МГУ им. М.В. Ломоносова • Проходной ~280 б. + ДВИ</option>
+          <option value="itmo">Университет ИТМО • Проходной ~282 б. (Мат+Инф)</option>
+          <option value="bmstu">МГТУ им. Н.Э. Баумана • Проходной ~262 б. (Мат+Физ)</option>
+        </select>
+      </div>
+
       <div class="p-3 bg-slate-900/80 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <span>Средний балл за 1 экзамен:</span>
         <div class="flex items-center gap-3 w-full sm:w-auto">
@@ -711,11 +759,11 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 8: ДУЭЛЬ ИНТУИЦИИ + КОМАНДНАЯ СИНЕРГИЯ + ССЫЛКА ДЛЯ ДРУГА -->
+  <!-- ВКЛАДКА 8: ДУЭЛЬ ИНТУИЦИИ + КОМАНДНАЯ СИНЕРГИЯ + ГЕНЕРАТОР ПРОЕКТА ПАРЫ -->
   <section id="viewSocialHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
     <div class="text-center">
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Цветовая Дуэль интуиции & Командная синергия</h2>
-      <p class="text-xs text-slate-400 mt-1">Угадайте выбор одноклассника по 3 цветовым сетам, проверьте совместимость или отправьте другу ссылку на сравнение.</p>
+      <p class="text-xs text-slate-400 mt-1">Угадайте выбор одноклассника по 3 цветовым сетам, проверьте совместимость и сгенерируйте идею совместного проекта.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -749,6 +797,7 @@
           <strong id="compTitle" class="text-xs text-indigo-300 block font-bold"></strong>
           <p id="compDesc" class="text-[11px] text-slate-200"></p>
           <div id="compAdvice" class="p-2.5 rounded-xl bg-slate-950/90 text-[11px] text-slate-300 text-left"></div>
+          <div id="compProjectIdea" class="p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30 text-[11px] text-amber-200 text-left"></div>
         </div>
       </div>
     </div>
@@ -764,7 +813,7 @@
   <section id="viewCvHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
     <div class="text-center">
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Резюме (CV), Сертификат, Визитка & Анти-выгорание</h2>
-      <p class="text-xs text-slate-400 mt-1">Соберите портфолио школьника, скачайте именной диплом-сертификат или карточку-визитку для мессенджеров.</p>
+      <p class="text-xs text-slate-400 mt-1">Соберите портфолио школьника (с избранными ВУЗами из Атласа), скачайте сертификат или карточку-визитку.</p>
     </div>
 
     <div class="liquid p-5 sm:p-7 rounded-3xl max-w-3xl mx-auto space-y-4 text-xs">
@@ -811,12 +860,12 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 10: Пульс школы -->
+  <!-- ВКЛАДКА 10: Пульс школы + Тепловая матрица классов -->
   <section id="viewPulse" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-4">
     <div class="text-center mb-4">
       <span class="text-[10px] uppercase font-bold tracking-widest text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full">Аналитика в реальном времени</span>
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white mt-2">Цветовой Пульс школы & Битва классов</h2>
-      <p class="text-xs text-slate-400 mt-1">Живое распределение цветовых архетипов, активность параллели и топ профессий школы.</p>
+      <p class="text-xs text-slate-400 mt-1">Живое распределение цветовых архетипов, доминирующие профили классов и топ профессий школы.</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
       <div class="liquid p-5 rounded-3xl space-y-3">
@@ -824,7 +873,7 @@
         <div id="pulseArchetypesChart" class="space-y-2.5"></div>
       </div>
       <div class="liquid p-5 rounded-3xl space-y-3">
-        <strong class="text-sm text-white block font-h">🏆 Рейтинг активности классов</strong>
+        <strong class="text-sm text-white block font-h">🏆 Рейтинг активности и ведущий профиль классов</strong>
         <div id="pulseClassesList" class="space-y-2"></div>
       </div>
     </div>
@@ -990,7 +1039,7 @@
     let user = null, isAdmin = false, picks = { set1: null, set2: null, set3: null }, curRes = null, cache = [];
     let interviewScore = 100, godEditableMode = false, godAlwaysWinDuel = false, currentDossierIndex = -1;
     let userSessionLog = { searches: [], akiraLog: "Не проходил", daySimLog: "Не проходил", duelLog: "Не играл", examsLog: "Не выбрано", olympLog: "Не проходил", flagsLog: "Не пройден", compLog: "Не проверял" };
-    let unlockedBadges = {};
+    let unlockedBadges = {}, savedUnisList = [], daySimBestScores = {};
 
     const COLOR_DOTS = {
       "Красный": "bg-rose-500", "Желтый": "bg-amber-400", "Синий": "bg-blue-500",
@@ -1276,6 +1325,26 @@
       });
     }
 
+    function openCelebCompare(idx) {
+      const c = CELEBRITIES_600[idx]; if (!c) return;
+      document.getElementById("ccModalTitle").textContent = `Сравнение: Вы vs ${c.name}`;
+      document.getElementById("ccModalRole").textContent = `${c.role} • Архетип: ${c.arch}`;
+      document.getElementById("ccModalColors").textContent = c.colors;
+      const myCols = [picks.set1, picks.set2, picks.set3].filter(Boolean);
+      document.getElementById("ccModalMyColors").textContent = myCols.length ? `${myCols.join(" + ")} (${curRes ? curRes.title : "в процессе"})` : "Вы ещё не выбрали 3 цвета в тесте";
+
+      const cArr = c.colors.split("+").map(s => s.trim());
+      const shared = myCols.filter(x => cArr.includes(x));
+      let advice = c.note + " ";
+      if (shared.length) {
+        advice += `У вас есть прямое совпадение по цветам: ${shared.join(" и ")}! Это значит, что вы схожим образом реагируете на сложные задачи и можете перенять их подход к дисциплине и проектам.`;
+      } else {
+        advice += `Чтобы развить сильные стороны этого архетипа (${c.colors}), попробуйте брать на себя инициативу в командных проектах и олимпиадах соответствующего профиля.`;
+      }
+      document.getElementById("ccModalAdvice").textContent = advice;
+      document.getElementById("celebCompareModal").classList.remove("hidden");
+    }
+
     function filterCelebritiesByMyArch() {
       if (!curRes) return alert("Сначала выберите 3 цвета и нажмите «Рассчитать профиль»!");
       document.getElementById("celebArchFilter").value = curRes.title;
@@ -1307,8 +1376,10 @@
         "АКТИВИСТ": "bg-orange-500/20 text-orange-300 border-orange-500/30"
       };
 
-      grid.innerHTML = filtered.slice(0, 60).map(c => `
-        <div class="p-3 rounded-2xl bg-slate-900/90 border border-white/10 hover:border-purple-500/40 transition flex flex-col justify-between gap-1.5">
+      grid.innerHTML = filtered.slice(0, 60).map(c => {
+        const origIdx = CELEBRITIES_600.indexOf(c);
+        return `
+        <div onclick="openCelebCompare(${origIdx})" class="p-3 rounded-2xl bg-slate-900/90 border border-white/10 hover:border-purple-500/50 transition flex flex-col justify-between gap-1.5 cursor-pointer">
           <div>
             <div class="flex justify-between items-start gap-1.5 mb-1">
               <strong class="text-white text-xs font-bold">${c.name}</strong>
@@ -1317,141 +1388,142 @@
             <span class="text-[11px] text-indigo-300 font-semibold block">${c.role}</span>
             <p class="text-[10px] text-slate-400 mt-1 leading-relaxed">${c.note}</p>
           </div>
-          <div class="pt-1.5 border-t border-slate-800 text-[10px] text-slate-300 font-semibold">
-            🎨 Спектр: <span class="text-purple-300">${c.colors}</span>
+          <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-300 font-semibold">
+            <span>🎨 <span class="text-purple-300">${c.colors}</span></span>
+            <span class="text-indigo-400 underline">Сравнить &rarr;</span>
           </div>
         </div>
-      `).join("") || `<div class="col-span-3 p-4 text-center text-slate-400">Никого не найдено по вашему запросу.</div>`;
+      `}).join("") || `<div class="col-span-3 p-4 text-center text-slate-400">Никого не найдено по вашему запросу.</div>`;
     }
 
-    // ГЛОБАЛЬНАЯ БАЗА 1105 ВУЗОВ ПО 38 СТРАНАМ МИРА (БЕЗ ПРИВЯЗКИ К ГЕОЛОКАЦИИ ПОЛЬЗОВАТЕЛЯ)
+    // ГЛОБАЛЬНАЯ БАЗА 1105 ВУЗОВ ПО 38 СТРАНАМ МИРА (БЕЗ ФЛАГОВ В КАРТОЧКАХ И НА КАРТЕ)
     const WORLD_COUNTRIES_HUBS = [
-      { country: "Россия", region: "Россия", flag: "🇷🇺", lang: "Русский", lat: 55.7558, lng: 37.6173, cities: [
+      { country: "Россия", region: "Россия", grant: true, lang: "Русский", lat: 55.7558, lng: 37.6173, cities: [
         { name: "Москва", lat: 55.7558, lng: 37.6173 }, { name: "Санкт-Петербург", lat: 59.9343, lng: 30.3351 },
         { name: "Казань", lat: 55.7887, lng: 49.1221 }, { name: "Новосибирск", lat: 55.0084, lng: 82.9357 },
         { name: "Екатеринбург", lat: 56.8389, lng: 60.6057 }, { name: "Томск", lat: 56.4846, lng: 84.9476 },
         { name: "Владивосток", lat: 43.1198, lng: 131.8869 }, { name: "Калининград", lat: 54.7104, lng: 20.4522 },
         { name: "Сочи", lat: 43.5855, lng: 39.7231 }, { name: "Нижний Новгород", lat: 56.2965, lng: 43.9361 }
       ], url: "https://minobrnauki.gov.ru" },
-      { country: "Китай", region: "Азия", flag: "🇨🇳", lang: "Китайский / Английский", lat: 35.8617, lng: 104.1954, cities: [
+      { country: "Китай", region: "Азия", grant: true, lang: "Китайский / Английский", lat: 35.8617, lng: 104.1954, cities: [
         { name: "Пекин", lat: 39.9042, lng: 116.4074 }, { name: "Шанхай", lat: 31.2304, lng: 121.4737 },
         { name: "Ханчжоу", lat: 30.2741, lng: 120.1551 }, { name: "Шэньчжэнь", lat: 22.5431, lng: 114.0579 },
         { name: "Нинбо", lat: 29.8683, lng: 121.5440 }
       ], url: "https://tsinghua.edu.cn" },
-      { country: "Сингапур", region: "Азия", flag: "🇸🇬", lang: "Английский", lat: 1.3521, lng: 103.8198, cities: [
+      { country: "Сингапур", region: "Азия", grant: true, lang: "Английский", lat: 1.3521, lng: 103.8198, cities: [
         { name: "Сингапур (Кент-Ридж)", lat: 1.2966, lng: 103.7764 }, { name: "Джуронг", lat: 1.3483, lng: 103.6831 }
       ], url: "https://nus.edu.sg" },
-      { country: "Малайзия", region: "Азия", flag: "🇲🇾", lang: "Английский", lat: 3.1390, lng: 101.6869, cities: [
+      { country: "Малайзия", region: "Азия", grant: false, lang: "Английский", lat: 3.1390, lng: 101.6869, cities: [
         { name: "Куала-Лумпур", lat: 3.1390, lng: 101.6869 }, { name: "Бандар-Энстек", lat: 2.7554, lng: 101.7702 },
         { name: "Пенанг", lat: 5.4164, lng: 100.3327 }
       ], url: "https://inceif.edu.my" },
-      { country: "Черногория", region: "Европа", flag: "🇲🇪", lang: "Английский / Черногорский", lat: 42.4304, lng: 19.2594, cities: [
+      { country: "Черногория", region: "Европа", grant: false, lang: "Английский / Черногорский", lat: 42.4304, lng: 19.2594, cities: [
         { name: "Подгорица", lat: 42.4304, lng: 19.2594 }, { name: "Котор", lat: 42.4247, lng: 18.7712 },
         { name: "Бар", lat: 42.0931, lng: 19.1003 }
       ], url: "https://ucg.ac.me" },
-      { country: "Сербия", region: "Европа", flag: "🇷🇸", lang: "Английский / Сербский", lat: 44.7866, lng: 20.4489, cities: [
+      { country: "Сербия", region: "Европа", grant: true, lang: "Английский / Сербский", lat: 44.7866, lng: 20.4489, cities: [
         { name: "Белград", lat: 44.7866, lng: 20.4489 }, { name: "Нови-Сад", lat: 45.2671, lng: 19.8335 },
         { name: "Ниш", lat: 43.3209, lng: 21.8958 }
       ], url: "https://bg.ac.rs" },
-      { country: "Венгрия", region: "Европа", flag: "🇭🇺", lang: "Английский", lat: 47.4979, lng: 19.0402, cities: [
+      { country: "Венгрия", region: "Европа", grant: true, lang: "Английский", lat: 47.4979, lng: 19.0402, cities: [
         { name: "Будапешт", lat: 47.4979, lng: 19.0402 }, { name: "Сегед", lat: 46.2530, lng: 20.1414 },
         { name: "Дебрецен", lat: 47.5316, lng: 21.6273 }
       ], url: "https://u-szeged.hu" },
-      { country: "Люксембург", region: "Европа", flag: "🇱🇺", lang: "Английский", lat: 49.6116, lng: 6.1319, cities: [
+      { country: "Люксембург", region: "Европа", grant: false, lang: "Английский", lat: 49.6116, lng: 6.1319, cities: [
         { name: "Люксембург (Бельваль)", lat: 49.5044, lng: 5.9483 }
       ], url: "https://uni.lu" },
-      { country: "Кипр", region: "Европа", flag: "🇨🇾", lang: "Английский", lat: 35.1856, lng: 33.3823, cities: [
+      { country: "Кипр", region: "Европа", grant: false, lang: "Английский", lat: 35.1856, lng: 33.3823, cities: [
         { name: "Никосия", lat: 35.1856, lng: 33.3823 }, { name: "Лимасол", lat: 34.6786, lng: 33.0413 }
       ], url: "https://ucy.ac.cy" },
-      { country: "Мальта", region: "Европа", flag: "🇲🇹", lang: "Английский", lat: 35.8989, lng: 14.5146, cities: [
+      { country: "Мальта", region: "Европа", grant: false, lang: "Английский", lat: 35.8989, lng: 14.5146, cities: [
         { name: "Мсида (Валлетта)", lat: 35.9022, lng: 14.4841 }
       ], url: "https://um.edu.mt" },
-      { country: "Исландия", region: "Европа", flag: "🇮🇸", lang: "Английский", lat: 64.1466, lng: -21.9426, cities: [
+      { country: "Исландия", region: "Европа", grant: true, lang: "Английский", lat: 64.1466, lng: -21.9426, cities: [
         { name: "Рейкьявик", lat: 64.1466, lng: -21.9426 }
       ], url: "https://hi.is" },
-      { country: "Словения", region: "Европа", flag: "🇸🇮", lang: "Английский", lat: 46.0569, lng: 14.5058, cities: [
+      { country: "Словения", region: "Европа", grant: true, lang: "Английский", lat: 46.0569, lng: 14.5058, cities: [
         { name: "Любляна", lat: 46.0569, lng: 14.5058 }, { name: "Марибор", lat: 46.5547, lng: 15.6459 }
       ], url: "https://uni-lj.si" },
-      { country: "Швейцария", region: "Европа", flag: "🇨🇭", lang: "Английский", lat: 47.3769, lng: 8.5417, cities: [
+      { country: "Швейцария", region: "Европа", grant: true, lang: "Английский", lat: 47.3769, lng: 8.5417, cities: [
         { name: "Цюрих (ETH)", lat: 47.3769, lng: 8.5417 }, { name: "Лозанна (EPFL)", lat: 46.5197, lng: 6.6323 },
         { name: "Женева", lat: 46.2044, lng: 6.1432 }
       ], url: "https://ethz.ch" },
-      { country: "Беларусь", region: "Европа", flag: "🇧🇾", lang: "Русский", lat: 53.9006, lng: 27.5590, cities: [
+      { country: "Беларусь", region: "Европа", grant: true, lang: "Русский", lat: 53.9006, lng: 27.5590, cities: [
         { name: "Минск", lat: 53.9006, lng: 27.5590 }, { name: "Гродно", lat: 53.6694, lng: 23.8131 }
       ], url: "https://bsu.by" },
-      { country: "ОАЭ", region: "Ближний Восток", flag: "🇦🇪", lang: "Английский", lat: 24.4539, lng: 54.3773, cities: [
+      { country: "ОАЭ", region: "Ближний Восток", grant: true, lang: "Английский", lat: 24.4539, lng: 54.3773, cities: [
         { name: "Абу-Даби", lat: 24.4539, lng: 54.3773 }, { name: "Дубай", lat: 25.2048, lng: 55.2708 },
         { name: "Шарджа", lat: 25.3463, lng: 55.4209 }
       ], url: "https://ku.ac.ae" },
-      { country: "Катар", region: "Ближний Восток", flag: "🇶🇦", lang: "Английский", lat: 25.2854, lng: 51.5310, cities: [
+      { country: "Катар", region: "Ближний Восток", grant: true, lang: "Английский", lat: 25.2854, lng: 51.5310, cities: [
         { name: "Доха (Education City)", lat: 25.3155, lng: 51.4394 }
       ], url: "https://qu.edu.qa" },
-      { country: "Оман", region: "Ближний Восток", flag: "🇴🇲", lang: "Английский", lat: 23.5880, lng: 58.3829, cities: [
+      { country: "Оман", region: "Ближний Восток", grant: true, lang: "Английский", lat: 23.5880, lng: 58.3829, cities: [
         { name: "Маскат", lat: 23.5880, lng: 58.3829 }
       ], url: "https://squ.edu.om" },
-      { country: "Саудовская Аравия", region: "Ближний Восток", flag: "🇸🇦", lang: "Английский", lat: 24.7136, lng: 46.6753, cities: [
+      { country: "Саудовская Аравия", region: "Ближний Восток", grant: true, lang: "Английский", lat: 24.7136, lng: 46.6753, cities: [
         { name: "Эр-Рияд", lat: 24.7136, lng: 46.6753 }, { name: "Джидда (KAUST)", lat: 22.3095, lng: 39.1047 }
       ], url: "https://kaust.edu.sa" },
-      { country: "Индия", region: "Азия", flag: "🇮🇳", lang: "Английский", lat: 20.5937, lng: 78.9629, cities: [
+      { country: "Индия", region: "Азия", grant: true, lang: "Английский", lat: 20.5937, lng: 78.9629, cities: [
         { name: "Мумбаи", lat: 19.0760, lng: 72.8777 }, { name: "Нью-Дели", lat: 28.6139, lng: 77.2090 },
         { name: "Бангалор", lat: 12.9716, lng: 77.5946 }
       ], url: "https://iitb.ac.in" },
-      { country: "Япония", region: "Азия", flag: "🇯🇵", lang: "Английский", lat: 35.6762, lng: 139.6503, cities: [
+      { country: "Япония", region: "Азия", grant: true, lang: "Английский", lat: 35.6762, lng: 139.6503, cities: [
         { name: "Токио", lat: 35.6762, lng: 139.6503 }, { name: "Киото", lat: 35.0116, lng: 135.7681 },
         { name: "Осака", lat: 34.6937, lng: 135.5023 }
       ], url: "https://u-tokyo.ac.jp" },
-      { country: "Южная Корея", region: "Азия", flag: "🇰🇷", lang: "Английский", lat: 37.5665, lng: 126.9780, cities: [
+      { country: "Южная Корея", region: "Азия", grant: true, lang: "Английский", lat: 37.5665, lng: 126.9780, cities: [
         { name: "Сеул", lat: 37.5665, lng: 126.9780 }, { name: "Тэджон (KAIST)", lat: 36.3504, lng: 127.3845 }
       ], url: "https://kaist.ac.kr" },
-      { country: "Вьетнам", region: "Азия", flag: "🇻🇳", lang: "Английский", lat: 21.0278, lng: 105.8342, cities: [
+      { country: "Вьетнам", region: "Азия", grant: false, lang: "Английский", lat: 21.0278, lng: 105.8342, cities: [
         { name: "Ханой", lat: 21.0278, lng: 105.8342 }, { name: "Хошимин", lat: 10.8231, lng: 106.6297 }
       ], url: "https://vnu.edu.vn" },
-      { country: "Таиланд", region: "Азия", flag: "🇹🇭", lang: "Английский", lat: 13.7563, lng: 100.5018, cities: [
+      { country: "Таиланд", region: "Азия", grant: false, lang: "Английский", lat: 13.7563, lng: 100.5018, cities: [
         { name: "Бангкок", lat: 13.7563, lng: 100.5018 }, { name: "Чиангмай", lat: 18.7883, lng: 98.9853 }
       ], url: "https://chula.ac.th" },
-      { country: "Бруней", region: "Азия", flag: "🇧🇳", lang: "Английский", lat: 4.9031, lng: 114.9398, cities: [
+      { country: "Бруней", region: "Азия", grant: true, lang: "Английский", lat: 4.9031, lng: 114.9398, cities: [
         { name: "Бандар-Сери-Бегаван", lat: 4.9031, lng: 114.9398 }
       ], url: "https://ubd.edu.bn" },
-      { country: "Казахстан", region: "Азия", flag: "🇰🇿", lang: "Русский / Английский", lat: 51.1605, lng: 71.4704, cities: [
+      { country: "Казахстан", region: "Азия", grant: true, lang: "Русский / Английский", lat: 51.1605, lng: 71.4704, cities: [
         { name: "Астана", lat: 51.1605, lng: 71.4704 }, { name: "Алматы", lat: 43.2220, lng: 76.8512 }
       ], url: "https://nu.edu.kz" },
-      { country: "Узбекистан", region: "Азия", flag: "🇺🇿", lang: "Русский / Английский", lat: 41.2995, lng: 69.2401, cities: [
+      { country: "Узбекистан", region: "Азия", grant: true, lang: "Русский / Английский", lat: 41.2995, lng: 69.2401, cities: [
         { name: "Ташкент", lat: 41.2995, lng: 69.2401 }, { name: "Самарканд", lat: 39.6270, lng: 66.9750 }
       ], url: "https://nuu.uz" },
-      { country: "Грузия", region: "Европа", flag: "🇬🇪", lang: "Английский / Русский", lat: 41.7151, lng: 44.8271, cities: [
+      { country: "Грузия", region: "Европа", grant: false, lang: "Английский / Русский", lat: 41.7151, lng: 44.8271, cities: [
         { name: "Тбилиси", lat: 41.7151, lng: 44.8271 }, { name: "Батуми", lat: 41.6168, lng: 41.6367 }
       ], url: "https://tsu.ge" },
-      { country: "Армения", region: "Европа", flag: "🇦🇲", lang: "Русский / Английский", lat: 40.1792, lng: 44.4991, cities: [
+      { country: "Армения", region: "Европа", grant: true, lang: "Русский / Английский", lat: 40.1792, lng: 44.4991, cities: [
         { name: "Ереван", lat: 40.1792, lng: 44.4991 }
       ], url: "https://ysu.am" },
-      { country: "Бразилия", region: "Америка и Африка", flag: "🇧🇷", lang: "Английский", lat: -23.5505, lng: -46.6333, cities: [
+      { country: "Бразилия", region: "Америка и Африка", grant: true, lang: "Английский", lat: -23.5505, lng: -46.6333, cities: [
         { name: "Сан-Паулу", lat: -23.5505, lng: -46.6333 }, { name: "Рио-де-Жанейро", lat: -22.9068, lng: -43.1729 }
       ], url: "https://usp.br" },
-      { country: "Аргентина", region: "Америка и Африка", flag: "🇦🇷", lang: "Английский", lat: -34.6037, lng: -58.3816, cities: [
+      { country: "Аргентина", region: "Америка и Африка", grant: true, lang: "Английский", lat: -34.6037, lng: -58.3816, cities: [
         { name: "Буэнос-Айрес", lat: -34.6037, lng: -58.3816 }
       ], url: "https://uba.ar" },
-      { country: "Чили", region: "Америка и Африка", flag: "🇨🇱", lang: "Английский", lat: -33.4489, lng: -70.6693, cities: [
+      { country: "Чили", region: "Америка и Африка", grant: false, lang: "Английский", lat: -33.4489, lng: -70.6693, cities: [
         { name: "Сантьяго", lat: -33.4489, lng: -70.6693 }
       ], url: "https://uchile.cl" },
-      { country: "Коста-Рика", region: "Америка и Африка", flag: "🇨🇷", lang: "Английский", lat: 9.9281, lng: -84.0907, cities: [
+      { country: "Коста-Рика", region: "Америка и Африка", grant: false, lang: "Английский", lat: 9.9281, lng: -84.0907, cities: [
         { name: "Сан-Хосе", lat: 9.9281, lng: -84.0907 }
       ], url: "https://ucr.ac.cr" },
-      { country: "Канада", region: "Америка и Африка", flag: "🇨🇦", lang: "Английский", lat: 43.6532, lng: -79.3832, cities: [
+      { country: "Канада", region: "Америка и Африка", grant: false, lang: "Английский", lat: 43.6532, lng: -79.3832, cities: [
         { name: "Торонто", lat: 43.6532, lng: -79.3832 }, { name: "Ванкувер", lat: 49.2827, lng: -123.1207 }
       ], url: "https://utoronto.ca" },
-      { country: "ЮАР", region: "Америка и Африка", flag: "🇿🇦", lang: "Английский", lat: -33.9249, lng: 18.4241, cities: [
+      { country: "ЮАР", region: "Америка и Африка", grant: false, lang: "Английский", lat: -33.9249, lng: 18.4241, cities: [
         { name: "Кейптаун", lat: -33.9249, lng: 18.4241 }, { name: "Йоханнесбург", lat: -26.2041, lng: 28.0473 }
       ], url: "https://uct.ac.za" },
-      { country: "Египет", region: "Америка и Африка", flag: "🇪🇬", lang: "Английский", lat: 30.0444, lng: 31.2357, cities: [
+      { country: "Египет", region: "Америка и Африка", grant: false, lang: "Английский", lat: 30.0444, lng: 31.2357, cities: [
         { name: "Каир", lat: 30.0444, lng: 31.2357 }, { name: "Александрия", lat: 31.2001, lng: 29.9187 }
       ], url: "https://cu.edu.eg" },
-      { country: "Марокко", region: "Америка и Африка", flag: "🇲🇦", lang: "Английский", lat: 33.9716, lng: -6.8498, cities: [
+      { country: "Марокко", region: "Америка и Африка", grant: true, lang: "Английский", lat: 33.9716, lng: -6.8498, cities: [
         { name: "Рабат", lat: 33.9716, lng: -6.8498 }, { name: "Бен-Герир (UM6P)", lat: 32.2359, lng: -7.9538 }
       ], url: "https://um6p.ma" },
-      { country: "Австралия", region: "Азия", flag: "🇦🇺", lang: "Английский", lat: -33.8688, lng: 151.2093, cities: [
+      { country: "Австралия", region: "Азия", grant: false, lang: "Английский", lat: -33.8688, lng: 151.2093, cities: [
         { name: "Сидней", lat: -33.8688, lng: 151.2093 }, { name: "Мельбурн", lat: -37.8136, lng: 144.9631 }
       ], url: "https://sydney.edu.au" },
-      { country: "Новая Зеландия", region: "Азия", flag: "🇳🇿", lang: "Английский", lat: -36.8485, lng: 174.7633, cities: [
+      { country: "Новая Зеландия", region: "Азия", grant: false, lang: "Английский", lat: -36.8485, lng: 174.7633, cities: [
         { name: "Окленд", lat: -36.8485, lng: 174.7633 }
       ], url: "https://auckland.ac.nz" }
     ];
@@ -1482,36 +1554,68 @@
       tab("examHub");
     }
 
+    function toggleSaveUni(uniName) {
+      playSnd('click');
+      const idx = savedUnisList.indexOf(uniName);
+      if (idx >= 0) savedUnisList.splice(idx, 1);
+      else savedUnisList.push(uniName);
+      localStorage.setItem("cp2026_saved_unis", JSON.stringify(savedUnisList));
+      updateSavedUnisUI();
+      applyAtlasFilters();
+    }
+
+    function updateSavedUnisUI() {
+      const cntEl = document.getElementById("savedUnisCount");
+      if (cntEl) cntEl.textContent = savedUnisList.length;
+      const grid = document.getElementById("savedUnisGrid");
+      if (!grid) return;
+      grid.innerHTML = savedUnisList.length ? savedUnisList.map(name => {
+        const u = ATLAS_DATA.find(x => x.name === name);
+        return `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/30 flex justify-between items-center gap-2">
+          <div><strong class="text-white block text-xs">${name}</strong><span class="text-[10px] text-slate-400">${u ? u.country : ''}</span></div>
+          <div class="flex items-center gap-2">
+            ${u ? `<a href="${u.url}" target="_blank" class="text-[10px] text-indigo-400 font-bold underline">Сайт</a>` : ''}
+            <button type="button" onclick="toggleSaveUni('${name.replace(/'/g, "\\'")}')" class="text-rose-400 font-bold text-xs">&times;</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="col-span-2 text-slate-400">Нажмите «⭐ В избранное» на карточке любого ВУЗа, чтобы добавить его в ваш шорт-лист.</div>`;
+    }
+
+    function toggleSavedUnisDrawer() {
+      updateSavedUnisUI();
+      document.getElementById("savedUnisDrawer").classList.toggle("hidden");
+    }
+
     function buildAtlas1100() {
       const core = [
-        { countryName: "Малайзия", city: "Бандар-Энстек", region: "Азия", flag: "🇲🇾", lang: "Английский", lat: 2.7554, lng: 101.7702, name: "Epsom College in Malaysia", rank: "Британский филиал", desc: "IGCSE и A-Level. Предметы: Английский, Математика, Естественные науки.", url: "https://epsomcollege.edu.my" },
-        { countryName: "Сингапур", city: "Сингапур", region: "Азия", flag: "🇸🇬", lang: "Английский", lat: 1.3262, lng: 103.8565, name: "Curtin University Singapore", rank: "Кампус", desc: "Финансы, кибербезопасность, медиа. Предметы: Финансы, Информатика, PR.", url: "https://curtin.edu.sg" },
-        { countryName: "Сингапур", city: "Сингапур", region: "Азия", flag: "🇸🇬", lang: "Английский", lat: 1.3145, lng: 103.8762, name: "James Cook University Singapore", rank: "ВУЗ", desc: "Психология, экология, морская биология. Предметы: Биология, Психология.", url: "https://jcu.edu.sg" },
-        { countryName: "Малайзия", city: "Куала-Лумпур", region: "Азия", flag: "🇲🇾", lang: "Английский", lat: 3.1579, lng: 101.6860, name: "INCEIF University", rank: "Центробанк", desc: "Международные финансы и право. Предметы: Финансы, Банки, Право.", url: "https://inceif.edu.my" },
-        { countryName: "Малайзия", city: "Куала-Лумпур", region: "Азия", flag: "🇲🇾", lang: "Английский", lat: 3.0558, lng: 101.7006, name: "APU University Malaysia", rank: "Инновации", desc: "Разработка игр, софт, ИИ. Предметы: Информатика, Программирование.", url: "https://apu.edu.my" },
-        { countryName: "Китай", city: "Нинбо", region: "Азия", flag: "🇨🇳", lang: "Китайский / Английский", lat: 29.8021, lng: 121.5642, name: "Nottingham Ningbo (UNNC)", rank: "Диплом UK", desc: "Инженерия и бизнес. Предметы: Инженерия, Бизнес, Английский.", url: "https://nottingham.edu.cn" },
-        { countryName: "Россия", city: "Москва", region: "Колледж", flag: "🇷🇺", lang: "Русский", lat: 55.8542, lng: 37.6512, name: "1-й МОК (Московский образовательный комплекс)", rank: "ТОП СПО", desc: "Кулинария, косметология, дизайн. Предметы: Кулинария, Косметология.", url: "https://1mok.mskobr.ru" },
-        { countryName: "Россия", city: "Москва", region: "Колледж", flag: "🇷🇺", lang: "Русский", lat: 55.6189, lng: 37.6745, name: "Колледж «Царицыно»", rank: "Сервис", desc: "Гостиничный менеджмент, туризм, ИТ. Предметы: Туризм, Информатика.", url: "https://collegetsaritsyno.mskobr.ru" },
-        { countryName: "Россия", city: "Москва", region: "Колледж", flag: "🇷🇺", lang: "Русский", lat: 55.8124, lng: 37.5732, name: "Медицинский колледж №1", rank: "Медицина", desc: "Сестринское дело, диагностика. Предметы: Биология, Химия, Медицина.", url: "https://mk1.mossport.ru" },
-        { countryName: "Россия", city: "Москва", region: "Россия", flag: "🇷🇺", lang: "Русский", lat: 55.7039, lng: 37.5287, name: "МГУ им. М.В. Ломоносова", rank: "№1 в РФ", desc: "Классический университет. Предметы: Математика, Физика, Химия, Биология, Право.", url: "https://msu.ru" },
-        { countryName: "Россия", city: "Москва", region: "Россия", flag: "🇷🇺", lang: "Русский", lat: 55.7335, lng: 37.5712, name: "Первый МГМУ им. И.М. Сеченова", rank: "Медицина", desc: "Хирургия и биоинженерия. Предметы: Химия, Биология, Медицина.", url: "https://sechenov.ru" },
-        { countryName: "Россия", city: "Москва", region: "Россия", flag: "🇷🇺", lang: "Русский / Английский / Китайский", lat: 55.6725, lng: 37.4902, name: "МГИМО МИД России", rank: "Дипломатия", desc: "Международные отношения. Предметы: Английский, Китайский, История, Обществознание.", url: "https://mgimo.ru" },
-        { countryName: "Россия", city: "Москва", region: "Россия", flag: "🇷🇺", lang: "Русский / Английский", lat: 55.7536, lng: 37.6484, name: "НИУ ВШЭ", rank: "ИТ и Экономика", desc: "ФКН, экономика, медиа. Предметы: Математика, Информатика, Экономика.", url: "https://hse.ru" },
-        { countryName: "Россия", city: "Долгопрудный", region: "Россия", flag: "🇷🇺", lang: "Русский", lat: 55.9296, lng: 37.5182, name: "МФТИ (Физтех)", rank: "Наука и ИИ", desc: "Физика и искусственный интеллект. Предметы: Физика, Математика, Информатика.", url: "https://mipt.ru" },
-        { countryName: "Россия", city: "Москва", region: "Россия", flag: "🇷🇺", lang: "Русский", lat: 55.7659, lng: 37.6851, name: "МГТУ им. Н.Э. Баумана", rank: "Инженерия", desc: "Робототехника и космонавтика. Предметы: Физика, Математика, Информатика.", url: "https://bmstu.ru" },
-        { countryName: "Россия", city: "Санкт-Петербург", region: "Россия", flag: "🇷🇺", lang: "Русский", lat: 59.9574, lng: 30.3081, name: "Университет ИТМО", rank: "ИТ-лидер", desc: "Программирование и фотоника. Предметы: Информатика, Физика.", url: "https://itmo.ru" },
-        { countryName: "Сингапур", city: "Сингапур", region: "Азия", flag: "🇸🇬", lang: "Английский", lat: 1.2966, lng: 103.7764, name: "National University of Singapore (NUS)", rank: "TOP-8 QS", desc: "Биоинженерия, ИТ, финансы. Предметы: Информатика, Биология, Финансы.", url: "https://nus.edu.sg" },
-        { countryName: "Черногория", city: "Подгорица", region: "Европа", flag: "🇲🇪", lang: "Английский", lat: 42.4415, lng: 19.2421, name: "University of Montenegro (UCG)", rank: "Нац. ВУЗ", desc: "Морская биология, туризм, инженерия и экономика. Предметы: Экология, Туризм, ИТ.", url: "https://ucg.ac.me" },
-        { countryName: "Черногория", city: "Котор", region: "Европа", flag: "🇲🇪", lang: "Английский", lat: 42.4265, lng: 18.7689, name: "Faculty of Maritime Studies Kotor", rank: "Морской ин-т", desc: "Морская навигация, логистика и экология Адриатики. Предметы: Физика, География.", url: "https://ucg.ac.me" },
-        { countryName: "Люксембург", city: "Люксембург", region: "Европа", flag: "🇱🇺", lang: "Английский", lat: 49.5044, lng: 5.9483, name: "University of Luxembourg", rank: "Финтех ЕС", desc: "Европейские финансы, космическое право и кибербезопасность. Предметы: Финансы, Право, ИТ.", url: "https://uni.lu" },
-        { countryName: "Кипр", city: "Никосия", region: "Европа", flag: "🇨🇾", lang: "Английский", lat: 35.1445, lng: 33.4112, name: "University of Cyprus (UCY)", rank: "Топ Средиземноморья", desc: "ИТ, биомедицина и международный бизнес. Предметы: Информатика, Биология, Английский.", url: "https://ucy.ac.cy" },
-        { countryName: "Мальта", city: "Мсида", region: "Европа", flag: "🇲🇹", lang: "Английский", lat: 35.9022, lng: 14.4841, name: "University of Malta", rank: "Диплом ЕС", desc: "Морское право, медицина, цифровой геймдев. Предметы: Право, Медицина, ИТ.", url: "https://um.edu.mt" },
-        { countryName: "Исландия", city: "Рейкьявик", region: "Европа", flag: "🇮🇸", lang: "Английский", lat: 64.1404, lng: -21.9491, name: "University of Iceland", rank: "Эко и Энергия", desc: "Геотермальная энергетика, генетика и экология. Предметы: Физика, Биология, Экология.", url: "https://hi.is" },
-        { countryName: "Катар", city: "Доха", region: "Ближний Восток", flag: "🇶🇦", lang: "Английский", lat: 25.3155, lng: 51.4394, name: "Qatar University & Education City", rank: "Кампус мира", desc: "Международная дипломатия, медицина и энергетика. Предметы: Дипломатия, Медицина, ИТ.", url: "https://qu.edu.qa" },
-        { countryName: "Бруней", city: "Бандар-Сери-Бегаван", region: "Азия", flag: "🇧🇳", lang: "Английский", lat: 4.9742, lng: 114.8925, name: "Universiti Brunei Darussalam (UBD)", rank: "Био и Эко", desc: "Биоразнообразие, устойчивые финансы и цифровые технологии. Предметы: Биология, Финансы.", url: "https://ubd.edu.bn" }
+        { countryName: "Малайзия", city: "Бандар-Энстек", region: "Азия", grant: false, lang: "Английский", lat: 2.7554, lng: 101.7702, name: "Epsom College in Malaysia", rank: "Британский филиал", desc: "IGCSE и A-Level. Предметы: Английский, Математика, Естественные науки.", url: "https://epsomcollege.edu.my" },
+        { countryName: "Сингапур", city: "Сингапур", region: "Азия", grant: false, lang: "Английский", lat: 1.3262, lng: 103.8565, name: "Curtin University Singapore", rank: "Кампус", desc: "Финансы, кибербезопасность, медиа. Предметы: Финансы, Информатика, PR.", url: "https://curtin.edu.sg" },
+        { countryName: "Сингапур", city: "Сингапур", region: "Азия", grant: false, lang: "Английский", lat: 1.3145, lng: 103.8762, name: "James Cook University Singapore", rank: "ВУЗ", desc: "Психология, экология, морская биология. Предметы: Биология, Психология.", url: "https://jcu.edu.sg" },
+        { countryName: "Малайзия", city: "Куала-Лумпур", region: "Азия", grant: true, lang: "Английский", lat: 3.1579, lng: 101.6860, name: "INCEIF University", rank: "Центробанк", desc: "Международные финансы и право. Предметы: Финансы, Банки, Право.", url: "https://inceif.edu.my" },
+        { countryName: "Малайзия", city: "Куала-Лумпур", region: "Азия", grant: false, lang: "Английский", lat: 3.0558, lng: 101.7006, name: "APU University Malaysia", rank: "Инновации", desc: "Разработка игр, софт, ИИ. Предметы: Информатика, Программирование.", url: "https://apu.edu.my" },
+        { countryName: "Китай", city: "Нинбо", region: "Азия", grant: true, lang: "Китайский / Английский", lat: 29.8021, lng: 121.5642, name: "Nottingham Ningbo (UNNC)", rank: "Диплом UK", desc: "Инженерия и бизнес. Предметы: Инженерия, Бизнес, Английский.", url: "https://nottingham.edu.cn" },
+        { countryName: "Россия", city: "Москва", region: "Колледж", grant: true, lang: "Русский", lat: 55.8542, lng: 37.6512, name: "1-й МОК (Московский образовательный комплекс)", rank: "ТОП СПО", desc: "Кулинария, косметология, дизайн. Предметы: Кулинария, Косметология.", url: "https://1mok.mskobr.ru" },
+        { countryName: "Россия", city: "Москва", region: "Колледж", grant: true, lang: "Русский", lat: 55.6189, lng: 37.6745, name: "Колледж «Царицыно»", rank: "Сервис", desc: "Гостиничный менеджмент, туризм, ИТ. Предметы: Туризм, Информатика.", url: "https://collegetsaritsyno.mskobr.ru" },
+        { countryName: "Россия", city: "Москва", region: "Колледж", grant: true, lang: "Русский", lat: 55.8124, lng: 37.5732, name: "Медицинский колледж №1", rank: "Медицина", desc: "Сестринское дело, диагностика. Предметы: Биология, Химия, Медицина.", url: "https://mk1.mossport.ru" },
+        { countryName: "Россия", city: "Москва", region: "Россия", grant: true, lang: "Русский", lat: 55.7039, lng: 37.5287, name: "МГУ им. М.В. Ломоносова", rank: "№1 в РФ", desc: "Классический университет. Предметы: Математика, Физика, Химия, Биология, Право.", url: "https://msu.ru" },
+        { countryName: "Россия", city: "Москва", region: "Россия", grant: true, lang: "Русский", lat: 55.7335, lng: 37.5712, name: "Первый МГМУ им. И.М. Сеченова", rank: "Медицина", desc: "Хирургия и биоинженерия. Предметы: Химия, Биология, Медицина.", url: "https://sechenov.ru" },
+        { countryName: "Россия", city: "Москва", region: "Россия", grant: true, lang: "Русский / Английский / Китайский", lat: 55.6725, lng: 37.4902, name: "МГИМО МИД России", rank: "Дипломатия", desc: "Международные отношения. Предметы: Английский, Китайский, История, Обществознание.", url: "https://mgimo.ru" },
+        { countryName: "Россия", city: "Москва", region: "Россия", grant: true, lang: "Русский / Английский", lat: 55.7536, lng: 37.6484, name: "НИУ ВШЭ", rank: "ИТ и Экономика", desc: "ФКН, экономика, медиа. Предметы: Математика, Информатика, Экономика.", url: "https://hse.ru" },
+        { countryName: "Россия", city: "Долгопрудный", region: "Россия", grant: true, lang: "Русский", lat: 55.9296, lng: 37.5182, name: "МФТИ (Физтех)", rank: "Наука и ИИ", desc: "Физика и искусственный интеллект. Предметы: Физика, Математика, Информатика.", url: "https://mipt.ru" },
+        { countryName: "Россия", city: "Москва", region: "Россия", grant: true, lang: "Русский", lat: 55.7659, lng: 37.6851, name: "МГТУ им. Н.Э. Баумана", rank: "Инженерия", desc: "Робототехника и космонавтика. Предметы: Физика, Математика, Информатика.", url: "https://bmstu.ru" },
+        { countryName: "Россия", city: "Санкт-Петербург", region: "Россия", grant: true, lang: "Русский", lat: 59.9574, lng: 30.3081, name: "Университет ИТМО", rank: "ИТ-лидер", desc: "Программирование и фотоника. Предметы: Информатика, Физика.", url: "https://itmo.ru" },
+        { countryName: "Сингапур", city: "Сингапур", region: "Азия", grant: true, lang: "Английский", lat: 1.2966, lng: 103.7764, name: "National University of Singapore (NUS)", rank: "TOP-8 QS", desc: "Биоинженерия, ИТ, финансы. Предметы: Информатика, Биология, Финансы.", url: "https://nus.edu.sg" },
+        { countryName: "Черногория", city: "Подгорица", region: "Европа", grant: false, lang: "Английский", lat: 42.4415, lng: 19.2421, name: "University of Montenegro (UCG)", rank: "Нац. ВУЗ", desc: "Морская биология, туризм, инженерия и экономика. Предметы: Экология, Туризм, ИТ.", url: "https://ucg.ac.me" },
+        { countryName: "Черногория", city: "Котор", region: "Европа", grant: false, lang: "Английский", lat: 42.4265, lng: 18.7689, name: "Faculty of Maritime Studies Kotor", rank: "Морской ин-т", desc: "Морская навигация, логистика и экология Адриатики. Предметы: Физика, География.", url: "https://ucg.ac.me" },
+        { countryName: "Люксембург", city: "Люксембург", region: "Европа", grant: false, lang: "Английский", lat: 49.5044, lng: 5.9483, name: "University of Luxembourg", rank: "Финтех ЕС", desc: "Европейские финансы, космическое право и кибербезопасность. Предметы: Финансы, Право, ИТ.", url: "https://uni.lu" },
+        { countryName: "Кипр", city: "Никосия", region: "Европа", grant: false, lang: "Английский", lat: 35.1445, lng: 33.4112, name: "University of Cyprus (UCY)", rank: "Топ Средиземноморья", desc: "ИТ, биомедицина и международный бизнес. Предметы: Информатика, Биология, Английский.", url: "https://ucy.ac.cy" },
+        { countryName: "Мальта", city: "Мсида", region: "Европа", grant: false, lang: "Английский", lat: 35.9022, lng: 14.4841, name: "University of Malta", rank: "Диплом ЕС", desc: "Морское право, медицина, цифровой геймдев. Предметы: Право, Медицина, ИТ.", url: "https://um.edu.mt" },
+        { countryName: "Исландия", city: "Рейкьявик", region: "Европа", grant: true, lang: "Английский", lat: 64.1404, lng: -21.9491, name: "University of Iceland", rank: "Эко и Энергия", desc: "Геотермальная энергетика, генетика и экология. Предметы: Физика, Биология, Экология.", url: "https://hi.is" },
+        { countryName: "Катар", city: "Доха", region: "Ближний Восток", grant: true, lang: "Английский", lat: 25.3155, lng: 51.4394, name: "Qatar University & Education City", rank: "Кампус мира", desc: "Международная дипломатия, медицина и энергетика. Предметы: Дипломатия, Медицина, ИТ.", url: "https://qu.edu.qa" },
+        { countryName: "Бруней", city: "Бандар-Сери-Бегаван", region: "Азия", grant: true, lang: "Английский", lat: 4.9742, lng: 114.8925, name: "Universiti Brunei Darussalam (UBD)", rank: "Био и Эко", desc: "Биоразнообразие, устойчивые финансы и цифровые технологии. Предметы: Биология, Финансы.", url: "https://ubd.edu.bn" }
       ];
 
-      ATLAS_DATA = core.map(x => ({ ...x, country: `${x.flag} ${x.countryName} • ${x.city}` }));
+      ATLAS_DATA = core.map(x => ({ ...x, country: `${x.countryName} • ${x.city}` }));
 
       const tracks = [
         { name: "Медицинский университет и клиника хирургии", spec: "Химия, Биология, Медицина, Хирургия, Фармация" },
@@ -1535,14 +1639,14 @@
           countryName: hub.country,
           city: cityObj.name,
           region: isCollege ? "Колледж" : hub.region,
-          flag: hub.flag,
+          grant: hub.grant,
           lang: hub.lang,
           lat: +(cityObj.lat + jitterLat).toFixed(4),
           lng: +(cityObj.lng + jitterLng).toFixed(4),
-          country: `${hub.flag} ${hub.country} • ${cityObj.name}`,
+          country: `${hub.country} • ${cityObj.name}`,
           name: isCollege ? `Колледж технологий и сервиса (${cityObj.name} #${id})` : `${tr.name} (${cityObj.name} #${id})`,
           rank: isCollege ? "СПО" : `Мир #${id}`,
-          desc: `Предметы: ${tr.spec}. Язык: ${hub.lang}.`,
+          desc: `Предметы: ${tr.spec}. Язык: ${hub.lang}.${hub.grant ? ' Доступны бюджет / гранты.' : ''}`,
           url: hub.url
         });
         id++;
@@ -1597,6 +1701,7 @@
 
       const archFilter = document.getElementById("mapArchFilterSelect") ? document.getElementById("mapArchFilterSelect").value : "all";
       const langFilter = document.getElementById("mapLangFilterSelect") ? document.getElementById("mapLangFilterSelect").value : "all";
+      const grantOnly = document.getElementById("mapGrantOnlyChk")?.checked;
 
       uniClusterGroup = L.markerClusterGroup({
         maxClusterRadius: 48,
@@ -1619,6 +1724,7 @@
         const meta = getUniColorMeta(u.desc);
         if (archFilter !== "all" && meta.key !== archFilter) return;
         if (langFilter !== "all" && !(u.lang && u.lang.includes(langFilter))) return;
+        if (grantOnly && !u.grant) return;
 
         const marker = L.circleMarker([u.lat, u.lng], {
           radius: 5,
@@ -1634,13 +1740,13 @@
         });
 
         marker.bindPopup(`
-          <div style="min-width:215px;font-size:12px;line-height:1.4">
-            <div style="color:#818cf8;font-weight:800;font-size:10px;text-transform:uppercase">${u.flag} ${u.countryName} • ${u.city}</div>
+          <div style="min-width:225px;font-size:12px;line-height:1.4">
+            <div style="color:#818cf8;font-weight:800;font-size:10px;text-transform:uppercase">${u.countryName} • ${u.city}</div>
             <div style="font-weight:800;color:#fff;margin:3px 0">${u.name}</div>
             <div style="color:#cbd5e1;font-size:11px;margin-bottom:6px">${u.desc}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:6px;gap:4px">
               <button type="button" onclick="openLocationPanel('${u.countryName.replace(/'/g, "\\'")}', '${u.city.replace(/'/g, "\\'")}')" style="background:#10b981;color:#042f2e;font-weight:800;padding:3px 7px;border-radius:8px;font-size:10px;cursor:pointer">ВУЗы города</button>
-              <button type="button" onclick="jumpToExamForUni('${u.desc.replace(/'/g, "\\'")}')" style="background:#6366f1;color:#fff;font-weight:800;padding:3px 7px;border-radius:8px;font-size:10px;cursor:pointer">🎯 ЕГЭ</button>
+              <button type="button" onclick="toggleSaveUni('${u.name.replace(/'/g, "\\'")}')" style="background:#f59e0b;color:#1e1b4b;font-weight:800;padding:3px 7px;border-radius:8px;font-size:10px;cursor:pointer">⭐ В шорт</button>
               <a href="${u.url}" target="_blank" style="color:#38bdf8;font-weight:700;font-size:11px;text-decoration:underline">Сайт</a>
             </div>
           </div>
@@ -1656,7 +1762,7 @@
       const countsByCountry = {};
       ATLAS_DATA.forEach(u => {
         if (!countsByCountry[u.countryName]) {
-          countsByCountry[u.countryName] = { count: 0, flag: u.flag, lat: u.lat, lng: u.lng };
+          countsByCountry[u.countryName] = { count: 0, lat: u.lat, lng: u.lng };
         }
         countsByCountry[u.countryName].count++;
       });
@@ -1666,7 +1772,6 @@
 
       document.getElementById("countryChipsContainer").innerHTML = sortedCountries.map(([cName, info]) => `
         <button type="button" onclick="focusCountryOnMap('${cName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl bg-slate-900/90 hover:bg-indigo-600/40 border border-white/10 text-[11px] text-slate-200 inline-flex items-center gap-1.5 transition">
-          <span>${info.flag}</span>
           <span class="font-semibold">${cName}</span>
           <span class="px-1.5 py-0.2 rounded-full bg-indigo-500/30 text-indigo-300 font-bold text-[10px]">${info.count}</span>
         </button>
@@ -1691,7 +1796,6 @@
 
       const countryItems = ATLAS_DATA.filter(u => u.countryName === countryName);
       const cityItems = cityName ? countryItems.filter(u => u.city === cityName) : countryItems;
-      const flag = countryItems[0] ? countryItems[0].flag : "🌍";
 
       const citiesInCountry = [...new Set(countryItems.map(u => u.city))];
       const cityTabsHtml = citiesInCountry.length > 1 ? `
@@ -1705,8 +1809,8 @@
       ` : "";
 
       titleEl.textContent = cityName
-        ? `${flag} ${countryName} • Город: ${cityName}`
-        : `${flag} ${countryName} (Все города и кампусы)`;
+        ? `${countryName} • Город: ${cityName}`
+        : `${countryName} (Все города и кампусы)`;
 
       badgeEl.textContent = cityName
         ? `В городе: ${cityItems.length} • Всего в стране: ${countryItems.length}`
@@ -1715,6 +1819,7 @@
       listEl.innerHTML = cityTabsHtml + cityItems.map(u => {
         const origIdx = ATLAS_DATA.indexOf(u);
         const meta = getUniColorMeta(u.desc);
+        const isSaved = savedUnisList.includes(u.name);
         return `<div class="p-3 rounded-2xl bg-slate-900/95 border border-white/10 flex flex-col justify-between gap-2">
           <div>
             <div class="flex justify-between items-start gap-2">
@@ -1725,8 +1830,9 @@
             <p class="text-[11px] text-slate-400 mt-1">${u.desc}</p>
           </div>
           <div class="flex justify-between items-center pt-1.5 border-t border-slate-800 gap-2">
+            <button type="button" onclick="toggleSaveUni('${u.name.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-0.5 rounded ${isSaved ? 'bg-amber-500 text-slate-950 font-extrabold' : 'bg-amber-500/20 text-amber-300 font-bold'}">${isSaved ? '★ В шорт-листе' : '☆ В шорт-лист'}</button>
             <button type="button" onclick="jumpToExamForUni('${u.desc.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">🎯 ЕГЭ</button>
-            <button type="button" onclick="toggleUniCompare(${origIdx})" class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">+ Сравнить</button>
+            <button type="button" onclick="toggleUniCompare(${origIdx})" class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">+ Сравн.</button>
             <a href="${u.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-emerald-400 hover:underline">Сайт &rarr;</a>
           </div>
         </div>`;
@@ -1741,6 +1847,7 @@
     function resetWorldMapView() {
       if (document.getElementById("mapArchFilterSelect")) document.getElementById("mapArchFilterSelect").value = "all";
       if (document.getElementById("mapLangFilterSelect")) document.getElementById("mapLangFilterSelect").value = "all";
+      if (document.getElementById("mapGrantOnlyChk")) document.getElementById("mapGrantOnlyChk").checked = false;
       filterMapMarkers();
       if (worldMapInstance) worldMapInstance.setView([26, 35], 2, { animate: true });
       closeLocationPanel();
@@ -1785,22 +1892,25 @@
 
     function applyAtlasFilters() {
       const q = (document.getElementById("atlasSearchInput").value || "").trim().toLowerCase();
+      const grantOnly = document.getElementById("mapGrantOnlyChk")?.checked;
       const cont = document.getElementById("atlasCardsContainer"), countEl = document.getElementById("atlasCountTxt");
       const filtered = ATLAS_DATA.filter(i => {
         const mReg = currentAtlasRegion === 'all' || i.region === currentAtlasRegion || i.country.toLowerCase().includes(currentAtlasRegion.toLowerCase());
         const mQ = !q || i.name.toLowerCase().includes(q) || i.country.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q);
-        return mReg && mQ;
+        const mGrant = !grantOnly || i.grant;
+        return mReg && mQ && mGrant;
       });
       if (countEl) countEl.textContent = filtered.length;
       cont.innerHTML = filtered.slice(0, 80).map(i => {
         const origIdx = ATLAS_DATA.indexOf(i);
         const tag = getUniColorMeta(i.desc);
-        return `<div class="card-glass p-4 rounded-2xl"><div><div class="flex justify-between items-start mb-1 gap-2"><div><span class="text-[10px] text-indigo-400 font-bold uppercase block">${i.country}</span><h4 class="text-sm font-bold text-white">${i.name}</h4></div><span class="text-[9px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${i.rank}</span></div><span class="text-[10px] text-slate-300 font-semibold block mb-1">${tag.lbl}</span><p class="text-xs text-slate-300 mb-2">${i.desc}</p></div><div class="flex justify-between items-center pt-2 border-t border-slate-800 gap-2"><button type="button" onclick="openLocationPanel('${i.countryName.replace(/'/g, "\\'")}', '${i.city.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">📍 Город</button><button type="button" onclick="jumpToExamForUni('${i.desc.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 font-bold">🎯 ЕГЭ</button><button type="button" onclick="toggleUniCompare(${origIdx})" class="text-[10px] px-2 py-1 rounded bg-sky-500/20 text-sky-300 font-bold">+ Сравн.</button><a href="${i.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-400 hover:underline">Сайт &rarr;</a></div></div>`;
+        const isSaved = savedUnisList.includes(i.name);
+        return `<div class="card-glass p-4 rounded-2xl"><div><div class="flex justify-between items-start mb-1 gap-2"><div><span class="text-[10px] text-indigo-400 font-bold uppercase block">${i.country}</span><h4 class="text-sm font-bold text-white">${i.name}</h4></div><span class="text-[9px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${i.rank}</span></div><span class="text-[10px] text-slate-300 font-semibold block mb-1">${tag.lbl}</span><p class="text-xs text-slate-300 mb-2">${i.desc}</p></div><div class="flex justify-between items-center pt-2 border-t border-slate-800 gap-1.5 flex-wrap"><button type="button" onclick="toggleSaveUni('${i.name.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-1 rounded ${isSaved ? 'bg-amber-500 text-slate-950 font-extrabold' : 'bg-amber-500/20 text-amber-300 font-bold'}">${isSaved ? '★ В шорте' : '☆ В шорт'}</button><button type="button" onclick="openLocationPanel('${i.countryName.replace(/'/g, "\\'")}', '${i.city.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">📍 Город</button><button type="button" onclick="jumpToExamForUni('${i.desc.replace(/'/g, "\\'")}')" class="text-[10px] px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 font-bold">🎯 ЕГЭ</button><button type="button" onclick="toggleUniCompare(${origIdx})" class="text-[10px] px-2 py-1 rounded bg-sky-500/20 text-sky-300 font-bold">+ Сравн.</button><a href="${i.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-400 hover:underline">Сайт &rarr;</a></div></div>`;
       }).join("") || `<div class="col-span-2 p-6 text-center text-slate-400 text-xs">Ничего не найдено.</div>`;
     }
     function resetAtlasFilters() { document.getElementById("atlasSearchInput").value = ""; setAtlasFilterRegion('all'); resetWorldMapView(); }
 
-    // СИМУЛЯТОР 1 ДНЯ: 20 ПРОФЕССИЙ × 10 ЭТАПОВ + РЕЖИМ СТРЕССА 15 СЕК
+    // СИМУЛЯТОР 1 ДНЯ: 20 ПРОФЕССИЙ × 10 ЭТАПОВ + РЕЖИМ СТРЕССА + СЕКРЕТНЫЕ РАЗВИЛКИ + МЕДАЛИ СМЕН
     const PROFESSIONS_20 = [
       { id: "surgeon", name: "🩺 Кардиохирург (Роботизированная хирургия)", env: "Операционный блок клиники", tool: "хирургический комплекс da Vinci", risk: "резкое колебание давления пациента во время этапа" },
       { id: "ai", name: "💻 AI-Архитектор (Нейросети и LLM)", env: "R&D-лаборатория искусственного интеллекта", tool: "вычислительный кластер GPU", risk: "падение точности модели на контрольном датасете" },
@@ -1882,7 +1992,15 @@
 
     function populateDaySimSelect() {
       const sel = document.getElementById("daySimProfessionSelect");
-      if (sel) sel.innerHTML = PROFESSIONS_20.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+      if (sel) {
+        const curVal = sel.value || curDayProfId;
+        sel.innerHTML = PROFESSIONS_20.map(p => {
+          const best = daySimBestScores[p.id];
+          const badge = best ? ` [🏆 ${best}%]` : "";
+          return `<option value="${p.id}">${p.name}${badge}</option>`;
+        }).join("");
+        sel.value = curVal;
+      }
     }
     function startDaySim(profId) {
       playSnd('click');
@@ -1906,10 +2024,23 @@
       const prof = PROFESSIONS_20.find(p => p.id === curDayProfId) || PROFESSIONS_20[0];
       const st = STAGE_TEMPLATES[curDayStep];
       const timerBadge = document.getElementById("dsTimerBadge");
+      const bonusBadge = document.getElementById("dsBonusEventBadge");
       const stressOn = document.getElementById("dsStressModeChk")?.checked;
 
-      dsTimeBadge.textContent = st.time; dsStepCounter.textContent = `Этап ${curDayStep + 1} из 10`;
-      dsStageTitle.textContent = st.title; dsStageDesc.textContent = st.getDesc(prof);
+      // Секретная сюжетная развилка на 7-м этапе при высокой репутации
+      if (curDayStep === 6 && dsR >= 95) {
+        if (bonusBadge) bonusBadge.classList.remove("hidden");
+        dsTimeBadge.textContent = "17:00 • Эксклюзивное приглашение";
+        dsStageTitle.textContent = "Срочный запрос от международного конгресса";
+        dsStageDesc.textContent = `Благодаря вашей безупречной репутации (${dsR}%), оргкомитет приглашает вас представить кейс в ${prof.env} на главном форуме!`;
+      } else {
+        if (bonusBadge) bonusBadge.classList.add("hidden");
+        dsTimeBadge.textContent = st.time;
+        dsStageTitle.textContent = st.title;
+        dsStageDesc.textContent = st.getDesc(prof);
+      }
+
+      dsStepCounter.textContent = `Этап ${curDayStep + 1} из 10`;
       dsChoicesGrid.innerHTML = st.opts.map((o, i) => `<button type="button" onclick="chooseDaySimOption(${i})" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-indigo-950/60 border border-slate-700 hover:border-indigo-500 text-slate-200 transition cursor-pointer">${o.t}</button>`).join("");
 
       if (stressOn && st.critical && timerBadge) {
@@ -1946,6 +2077,11 @@
       if (curDayStep < 10) renderDaySimStage();
       else {
         playSnd('success'); unlockBadge("b_daysim");
+        if (!daySimBestScores[curDayProfId] || avgNow > daySimBestScores[curDayProfId]) {
+          daySimBestScores[curDayProfId] = avgNow;
+          localStorage.setItem("cp2026_daysim_best", JSON.stringify(daySimBestScores));
+          populateDaySimSelect();
+        }
         dsActiveStage.classList.add("hidden"); dsSummaryScreen.classList.remove("hidden");
         const grade = avgNow >= 90 ? "Высший пилотаж" : (avgNow >= 75 ? "Уверенный профессионал" : "Стажер");
         const topColor = dsColorHistory.sort((a,b) => dsColorHistory.filter(v=>v===a).length - dsColorHistory.filter(v=>v===b).length).pop() || "Синий";
@@ -1977,6 +2113,27 @@
       document.getElementById("gradeRoadmapBody").innerHTML = GRADE_ROADMAPS[g] || GRADE_ROADMAPS["7"];
     }
 
+    // ОБРАТНЫЙ КАЛЬКУЛЯТОР: ОТ ВУЗА МЕЧТЫ К БАЛЛАМ
+    function applyTargetUniPreset() {
+      const val = document.getElementById("targetUniPreset").value;
+      if (!val) return;
+      const presets = {
+        mipt: { score: 97, subjs: ["math_prof", "rus", "phys", "inf"] },
+        sechenov: { score: 93, subjs: ["chem", "bio", "rus"] },
+        mgimo: { score: 96, subjs: ["hist", "eng", "rus"] },
+        hse: { score: 95, subjs: ["math_prof", "inf", "rus"] },
+        msu: { score: 93, subjs: ["math_prof", "phys", "rus"] },
+        itmo: { score: 94, subjs: ["math_prof", "inf", "rus"] },
+        bmstu: { score: 88, subjs: ["math_prof", "phys", "rus"] }
+      };
+      const p = presets[val]; if (!p) return;
+      examScoreRange.value = p.score;
+      document.querySelectorAll('#examCheckboxGrid input[type="checkbox"]').forEach(c => {
+        c.checked = p.subjs.includes(c.value);
+      });
+      runExamCalc();
+    }
+
     // ТРЕНАЖЁР ОЛИМПИАД И БВИ
     const OLYMP_CASES = [
       { q: "1. [🔵 Синий профиль • ИИ] Алгоритм сортирует 1000 анкет за 2 секунды. Во сколько раз увеличится время при переходе к квадратичному алгоритму O(n²) при росте базы в 10 раз?", opts: ["🔵 В 100 раз (до 200 секунд)", "🟡 В 10 раз (до 20 секунд)", "🔴 В 2 раза"], correct: 0, info: "Верно! При квадратичной сложности рост данных в 10 раз дает рост операций в 10² = 100 раз (ВсОШ и «Высшая проба»)." },
@@ -1998,13 +2155,20 @@
       setTimeout(() => { olympStep = (olympStep + 1) % OLYMP_CASES.length; renderOlympCase(); }, 2500);
     }
 
-    // ПУЛЬС ШКОЛЫ + ТОП ПРОФЕССИЙ
+    // ПУЛЬС ШКОЛЫ + ТОП ПРОФЕССИЙ + ДОМИНИРУЮЩИЕ АРХЕТИПЫ КЛАССОВ
     function renderSchoolPulse() {
-      const counts = { "КОММУНИКАТОР": 0, "ИНВЕСТОР": 0, "АКТИВИСТ": 0, "АРХИТЕКТОР": 0, "ЛИДЕР-СТРАТЕГ": 0, "ХРАНИТЕЛЬ": 0 }, classMap = {}, profMap = {};
+      const counts = { "КОММУНИКАТОР": 0, "ИНВЕСТОР": 0, "АКТИВИСТ": 0, "АРХИТЕКТОР": 0, "ЛИДЕР-СТРАТЕГ": 0, "ХРАНИТЕЛЬ": 0 }, classMap = {}, classArchMap = {}, profMap = {};
       const barColors = { "КОММУНИКАТОР": "bg-amber-400", "ИНВЕСТОР": "bg-rose-500", "АКТИВИСТ": "bg-orange-500", "АРХИТЕКТОР": "bg-blue-500", "ЛИДЕР-СТРАТЕГ": "bg-purple-500", "ХРАНИТЕЛЬ": "bg-emerald-500" };
       cache.forEach(r => {
-        Object.keys(counts).forEach(k => { if (r.archetype && r.archetype.toUpperCase().includes(k)) counts[k]++; });
-        const cl = r.classGroup || "Общий"; classMap[cl] = (classMap[cl] || 0) + 1;
+        const cl = r.classGroup || "Общий";
+        classMap[cl] = (classMap[cl] || 0) + 1;
+        if (!classArchMap[cl]) classArchMap[cl] = {};
+        Object.keys(counts).forEach(k => {
+          if (r.archetype && r.archetype.toUpperCase().includes(k)) {
+            counts[k]++;
+            classArchMap[cl][k] = (classArchMap[cl][k] || 0) + 1;
+          }
+        });
         if (r.searches && r.searches !== "Нет") {
           r.searches.split(",").forEach(s => { const clean = s.trim(); if (clean) profMap[clean] = (profMap[clean] || 0) + 1; });
         }
@@ -2012,7 +2176,11 @@
       const total = Math.max(1, cache.length);
       pulseArchetypesChart.innerHTML = Object.keys(counts).map(k => { const pct = Math.round((counts[k] / total) * 100); return `<div><div class="flex justify-between text-[11px] mb-0.5"><span>${k}</span><strong>${counts[k]} чел. (${pct}%)</strong></div><div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${barColors[k]} rounded-full" style="width:${pct}%"></div></div></div>`; }).join("");
       const sorted = Object.entries(classMap).sort((a,b) => b[1] - a[1]);
-      pulseClassesList.innerHTML = sorted.length ? sorted.map(([cl, cnt], idx) => `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/5 flex justify-between items-center"><span><strong>#${idx+1} Класс / Группа: ${cl}</strong></span><span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">${cnt} уч.</span></div>`).join("") : `<p class="text-slate-400">Пройдите тест или обновите базу в админке.</p>`;
+      pulseClassesList.innerHTML = sorted.length ? sorted.map(([cl, cnt], idx) => {
+        const domArch = Object.entries(classArchMap[cl] || {}).sort((a,b) => b[1] - a[1])[0];
+        const domBadge = domArch ? `<span class="text-[10px] text-indigo-300 block">Лидер профиля: ${domArch[0]}</span>` : "";
+        return `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/5 flex justify-between items-center"><div><strong>#${idx+1} Класс / Группа: ${cl}</strong>${domBadge}</div><span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">${cnt} уч.</span></div>`;
+      }).join("") : `<p class="text-slate-400">Пройдите тест или обновите базу в админке.</p>`;
 
       const topProfs = Object.entries(profMap).sort((a,b) => b[1] - a[1]).slice(0, 5);
       const fallbackProfs = [["AI-Архитектор", 14], ["Кардиохирург", 11], ["Дипломат", 9], ["Инвестбанкир", 8], ["Биотехнолог", 6]];
@@ -2025,9 +2193,10 @@
       unlockBadge("b_cv"); playSnd('success');
       const goal = cvGoalsInput.value.trim() || "Поступление в ведущий профильный университет (БВИ / ЕГЭ 270+)";
       const skills = cvSkillsInput.value.trim() || "Английский язык, проектная деятельность, цифровой анализ";
+      const savedStr = savedUnisList.length ? savedUnisList.join(", ") : "Выбираются в Атласе 1100+ ВУЗов";
       cvOutName.textContent = user ? user.name : "Участник исследования";
       cvOutMeta.textContent = `Класс / Статус: ${user ? user.roleTxt : "7Е"} • Архетип Олесена: ${curRes ? curRes.title : "Определяется"}`;
-      cvOutBody.innerHTML = `<p><strong>🎯 Образовательная цель:</strong> ${goal}</p><p><strong>🎨 Цветовой профиль:</strong> ${curRes ? `${curRes.chosen.join(" + ")} — ${curRes.desc}` : "Пройдите цветовой тест."}</p><p><strong>⚡ Практический опыт:</strong> ${userSessionLog.daySimLog} | ${userSessionLog.akiraLog}</p><p><strong>🛠️ Навыки:</strong> ${skills}</p><p><strong>📅 Капсула времени (2026 → 2031):</strong> 2026–2027: олимпиады; 2028–2029: профильный класс; 2030–2031: поступление на бюджет.</p>`;
+      cvOutBody.innerHTML = `<p><strong>🎯 Образовательная цель:</strong> ${goal}</p><p><strong>⭐ Шорт-лист ВУЗов из Атласа:</strong> ${savedStr}</p><p><strong>🎨 Цветовой профиль:</strong> ${curRes ? `${curRes.chosen.join(" + ")} — ${curRes.desc}` : "Пройдите цветовой тест."}</p><p><strong>⚡ Практический опыт:</strong> ${userSessionLog.daySimLog} | ${userSessionLog.akiraLog}</p><p><strong>🛠️ Навыки:</strong> ${skills}</p><p><strong>📅 Капсула времени (2026 → 2031):</strong> 2026–2027: олимпиады; 2028–2029: профильный класс; 2030–2031: поступление на бюджет.</p>`;
       syncUserRecord();
     }
 
@@ -2307,7 +2476,28 @@
       x.fillStyle = "#fff"; x.font = "18px sans-serif"; x.fillText(`${user?user.name:"Участник"} • ${curRes.chosen.join(" + ")}`, 40, 170);
       const a = document.createElement("a"); a.download = `Pass_${curRes.title}.png`; a.href = cv.toDataURL(); a.click();
     }
-    function generatePdfReport() { if (!curRes) return; const w = window.open("","_blank"); w.document.write(`<h1>${curRes.title}</h1><p>${curRes.desc}</p><button onclick="window.print()">Печать</button>`); w.document.close(); }
+    function generatePdfReport() {
+      if (!curRes) return;
+      const radarCanvas = document.getElementById("archetypeRadarCanvas");
+      const radarImg = radarCanvas ? radarCanvas.toDataURL("image/png") : "";
+      const w = window.open("", "_blank");
+      w.document.write(`
+        <html><head><title>Отчёт: ${curRes.title}</title>
+        <style>body{font-family:sans-serif;padding:30px;color:#0f172a;max-width:800px;margin:auto;line-height:1.5}h1{color:#4f46e5;margin-bottom:4px}.box{border:1px solid #cbd5e1;border-radius:12px;padding:15px;margin-top:15px;background:#f8fafc}</style>
+        </head><body>
+        <h1>Цветовой профиль: ${curRes.title}</h1>
+        <p><strong>Участник:</strong> ${user ? `${user.name} (${user.roleTxt})` : "Участник 2026"} | <strong>Спектр:</strong> ${curRes.chosen.join(" + ")}</p>
+        <div class="box" style="display:flex;align-items:center;gap:20px">
+          <div style="flex:1"><p>${curRes.desc}</p><p><strong>Зона риска выгорания:</strong> ${curRes.burnout}</p></div>
+          ${radarImg ? `<img src="${radarImg}" style="width:200px;background:#0f172a;border-radius:12px;padding:8px"/>` : ''}
+        </div>
+        <div class="box"><strong>Подходящие профессии:</strong><ul>${curRes.topSalaries.map(s=>`<li>${s.job} — ${s.sal}</li>`).join("")}</ul></div>
+        <div class="box"><strong>Рекомендованные ВУЗы:</strong><ul>${curRes.unis.map(u=>`<li>${u.n} (${u.c}) — ${u.d}</li>`).join("")}</ul></div>
+        <button onclick="window.print()" style="margin-top:20px;padding:10px 20px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">Сохранить как PDF / Печать</button>
+        </body></html>
+      `);
+      w.document.close();
+    }
 
     function copyShareText() {
       if (!curRes) return alert("Сначала пройдите цветовой тест!");
@@ -2446,6 +2636,10 @@
       compScore.textContent = sc; compTitle.textContent = title;
       compDesc.textContent = u === p ? "Полное взаимопонимание темпа, но нужен контроль рутины." : "Отличное дополнение цветовых спектров в общем проекте.";
       compAdvice.textContent = `Распределяйте задачи по профилю: ${ARCHETYPES[u].subtitle} и ${ARCHETYPES[p].subtitle}.`;
+      const projIdeaEl = document.getElementById("compProjectIdea");
+      if (projIdeaEl) {
+        projIdeaEl.innerHTML = `💡 <strong>Идея школьного проекта для вашей пары:</strong> «Интерактивный атлас и медиалаборатория 2026». ${ARCHETYPES[u].title} отвечает за аналитику и структуру, а ${ARCHETYPES[p].title} — за презентацию и защиту перед жюри.`;
+      }
       if (!silent) syncUserRecord({ compLog: `${title} (${sc})` });
     }
     function calcFamilyProfile() {
@@ -2674,8 +2868,11 @@
       try { const savedBadges = JSON.parse(localStorage.getItem("cp2026_badges")); if (savedBadges) unlockedBadges = savedBadges; } catch(e){}
       try { const savedBanner = JSON.parse(localStorage.getItem("cp2026_banner")); if (savedBanner) applySiteBanner(savedBanner); } catch(e){}
       try { const savedLog = JSON.parse(localStorage.getItem("cp2026_session_log")); if (savedLog) Object.assign(userSessionLog, savedLog); } catch(e){}
+      try { const savedUnis = JSON.parse(localStorage.getItem("cp2026_saved_unis")); if (Array.isArray(savedUnis)) savedUnisList = savedUnis; } catch(e){}
+      try { const savedBest = JSON.parse(localStorage.getItem("cp2026_daysim_best")); if (savedBest) daySimBestScores = savedBest; } catch(e){}
 
       updateBadgesUI();
+      updateSavedUnisUI();
       populateDaySimSelect();
       buildCelebrities600(); renderCelebritiesList();
       buildAtlas1100(); applyAtlasFilters(); calcComp(true); calcFamilyProfile(); initAkiraInterview(); startDaySim('surgeon'); runExamCalc(true); renderGradeRoadmap('7'); renderOlympCase(); analyzeCustomCareer(true); initFlagQuiz(); renderAntiBurnout();
