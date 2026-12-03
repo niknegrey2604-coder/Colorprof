@@ -16,6 +16,7 @@
     :root { --bg:#04060a; --card:rgba(18,25,44,.82); --brd:rgba(255,255,255,.15); --txt:#f8fafc; --liq:rgba(11,16,32,.95); }
     body.theme-liquid { --bg:#0c121e; --card:rgba(255,255,255,.08); --brd:rgba(255,255,255,.35); --txt:#fff; --liq:rgba(14,22,38,.88); }
     body.theme-biowave { --bg:#030206; --card:rgba(20,10,38,.84); --brd:rgba(168,85,247,.42); --txt:#faf5ff; --liq:rgba(8,4,18,.95); }
+    body.devil-chaos { filter: hue-rotate(155deg) contrast(1.15); }
     body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--txt); margin:0; overflow-x:hidden; min-height:100vh; transition:.3s; }
     .font-h { font-family:'Space Grotesk',sans-serif; }
     .font-mono { font-family:'JetBrains Mono',monospace; }
@@ -50,7 +51,7 @@
     <button type="button" onclick="applyTheme('dark')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Cyber</button>
     <button type="button" onclick="applyTheme('liquid')" class="px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-400 hover:text-white">Стекло</button>
     <button type="button" onclick="applyTheme('biowave')" class="px-2.5 py-1 rounded-xl text-xs font-semibold text-purple-400 hover:text-white border border-purple-500/30">Neon</button>
-    <button type="button" onclick="toggleSupportChat()" class="px-2.5 py-1 rounded-xl bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-bold">Помощь</button>
+    <button type="button" onclick="toggleSupportChat()" class="px-2.5 py-1 rounded-xl bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-bold">Помощь <span id="supportUnreadBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
   </div>
 
   <!-- Модальное окно 10 Карьерных Ачивок -->
@@ -101,18 +102,24 @@
     </div>
   </div>
 
-  <!-- Чат помощи -->
-  <div id="supportChatBox" class="fixed bottom-16 right-3 z-50 liquid w-[calc(100vw-24px)] sm:w-80 p-4 rounded-3xl border border-purple-500/30 shadow-2xl hidden flex flex-col justify-between" style="height:320px">
+  <!-- ТИКЕТ-ЧАТ ТЕХПОДДЕРЖКИ (С ИМЕНЕМ ОТПРАВИТЕЛЯ И ВКЛАДКАМИ ТОЛЬКО ДЛЯ НАПИСАВШИХ) -->
+  <div id="supportChatBox" class="fixed bottom-16 right-3 z-50 liquid w-[calc(100vw-24px)] sm:w-96 p-4 rounded-3xl border border-purple-500/30 shadow-2xl hidden flex flex-col justify-between" style="height:390px">
     <div class="flex justify-between items-center pb-2 border-b border-white/10">
-      <span class="text-xs text-white font-bold">🎨 Цветовой помощник</span>
+      <div>
+        <span class="text-xs text-white font-bold block">🎧 Техподдержка платформы</span>
+        <span id="supportCurrentSenderLabel" class="text-[10px] text-indigo-300">Отправитель: Участник исследования</span>
+      </div>
       <button type="button" onclick="toggleSupportChat()" class="text-slate-400 hover:text-white text-lg px-2">&times;</button>
     </div>
-    <div id="supportMessages" class="overflow-y-auto flex-grow my-2 space-y-2 text-xs pr-1">
-      <div class="p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20 text-slate-300">Здравствуйте! Нажмите на любую из 600 личностей, чтобы сравнить ваш спектр, или ставьте ⭐ ВУЗам на карте в свой шорт-лист поступления!</div>
-    </div>
+
+    <!-- Вкладки обращений: появляются ТОЛЬКО для людей, которые реально написали хотя бы 1 сообщение -->
+    <div id="supportTicketsTabs" class="flex gap-1.5 overflow-x-auto py-1.5 border-b border-white/10 text-[10px] hidden"></div>
+
+    <div id="supportMessages" class="overflow-y-auto flex-grow my-2 space-y-2 text-xs pr-1"></div>
+
     <div class="flex gap-1.5 pt-2 border-t border-white/10">
-      <input type="text" id="supportInput" onkeydown="if(event.key==='Enter') sendSupportMessage()" placeholder="Ваш вопрос..." class="flex-grow px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-      <button type="button" onclick="sendSupportMessage()" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Ок</button>
+      <input type="text" id="supportInput" onkeydown="if(event.key==='Enter') sendSupportMessage()" placeholder="Напишите в поддержку..." class="flex-grow px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+      <button type="button" onclick="sendSupportMessage()" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Отправить</button>
     </div>
   </div>
 
@@ -181,7 +188,7 @@
     <div class="spectrum-bar w-full mt-2.5 opacity-80"></div>
   </header>
 
-  <!-- КОМПАКТНОЕ МЕНЮ (РОВНО 11 ВКЛАДОК) -->
+  <!-- КОМПАКТНОЕ МЕНЮ (9 ВКЛАДОК: СИНЕГРИЯ+ДУЭЛЬ В ТЕОРИИ, ПОРТФОЛИО+РИТМ+ПУЛЬС ОБЪЕДИНЕНЫ) -->
   <div class="w-full border-b border-white/5 bg-slate-950/80 sticky top-[62px] z-20 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center gap-1.5">
       <button type="button" onclick="tab('test')" id="tbTest" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-lg">1. Тест & Профиль</button>
@@ -191,10 +198,8 @@
       <button type="button" onclick="tab('aiSearch')" id="tbAiSearch" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-slate-400">4. Навигатор Профессий</button>
       <button type="button" onclick="tab('examHub')" id="tbExamHub" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-emerald-400 border border-emerald-500/30">🎯 5. ОГЭ/ЕГЭ & Олимпиады БВИ</button>
       <button type="button" onclick="tab('flagQuiz')" id="tbFlagQuiz" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-amber-300 border border-amber-500/30">🎌 6. Квиз: Флаги</button>
-      <button type="button" onclick="tab('socialHub')" id="tbSocialHub" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-slate-400">🔮 7. Дуэль & Синергия</button>
-      <button type="button" onclick="tab('cvHub')" id="tbCvHub" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-teal-300">📄 Резюме, Капсула & Ритм</button>
-      <button type="button" onclick="tab('pulse')" id="tbPulse" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-violet-300">📊 Пульс школы</button>
-      <button type="button" onclick="tab('guideHub')" id="tbGuideHub" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-slate-400">📚 Теория, Семья & Родителям</button>
+      <button type="button" onclick="tab('cvPulseHub')" id="tbCvPulseHub" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-teal-300 border border-teal-500/30">📄 7. Резюме, Ритм & Пульс школы</button>
+      <button type="button" onclick="tab('guideHub')" id="tbGuideHub" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-violet-300">📚 8. Теория, Синергия & Дуэль</button>
     </div>
   </div>
 
@@ -265,7 +270,7 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-900/70 border border-indigo-500/30">
-          <h4 class="font-bold text-white uppercase text-xs mb-2">Подходящие профессии & Стресс-индекс:</h4>
+          <h4 class="font-bold text-white uppercase text-xs mb-2">Реальные рыночные зарплаты (от стажёра до топ-уровня) & Стресс:</h4>
           <div id="topSalariesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
         </div>
         <div class="p-4 rounded-2xl bg-rose-950/20 border border-rose-500/30 text-xs">
@@ -544,11 +549,11 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 5: Навигатор Профессий -->
+  <!-- ВКЛАДКА 5: Навигатор Профессий (С РЕАЛЬНЫМИ ВИЛКАМИ ЗАРПЛАТ ОТ СТАЖЁРА ДО ТОПА) -->
   <section id="viewAiSearch" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden">
     <div class="text-center mb-6">
       <h2 class="text-xl sm:text-2xl font-extrabold font-h text-white">Цветовой Навигатор Профессий 2026</h2>
-      <p class="text-xs text-slate-400 mt-1">Введите профессию или выберите тег — увидите примерную зарплату, цветовую формулу и вузы.</p>
+      <p class="text-xs text-slate-400 mt-1">Введите профессию или выберите тег — увидите полный диапазон зарплат (от стажёра до топ-специалиста) и вузы.</p>
     </div>
     <div class="liquid p-5 rounded-3xl max-w-2xl mx-auto space-y-4">
       <div class="flex flex-col sm:flex-row gap-2">
@@ -569,8 +574,8 @@
             <h4 id="aiCareerTitle" class="text-sm font-bold text-white"></h4>
             <span id="aiColorDNA" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300"></span>
           </div>
-          <div class="p-3 mb-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex justify-between items-center text-xs">
-            <span class="text-slate-300">💰 Ориентировочная зарплата (2026):</span>
+          <div class="p-3 mb-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex justify-between items-center text-xs flex-wrap gap-1">
+            <span class="text-slate-300">💰 Реальный диапазон (стажёр &rarr; топ):</span>
             <strong id="aiCareerSalary" class="text-emerald-400 font-bold text-sm"></strong>
           </div>
           <p id="aiCareerAnalysis" class="text-xs text-slate-300 mb-3"></p>
@@ -587,11 +592,11 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 6: ОГЭ/ЕГЭ + ОБРАТНЫЙ КАЛЬКУЛЯТОР ОТ ВУЗА + ОЛИМПИАДЫ БВИ + ЧЕК-ЛИСТ 7–11 КЛ. -->
+  <!-- ВКЛАДКА 6: ОГЭ/ЕГЭ + ОБРАТНЫЙ КАЛЬКУЛЯТОР ОТ ВУЗА + ОЛИМПИАДЫ БВИ + ЧЕК-ЛИСТ 5–11 КЛ. -->
   <section id="viewExamHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
     <div class="text-center">
-      <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Калькулятор ОГЭ / ЕГЭ, Олимпиады БВИ & План 7–11 кл.</h2>
-      <p class="text-xs text-slate-400 mt-1">Единый центр расчёта конкурсных баллов, проходных баллов целевого вуза, права на БВИ и плана по классу.</p>
+      <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Калькулятор ОГЭ / ЕГЭ, Олимпиады БВИ & План 5–11 кл.</h2>
+      <p class="text-xs text-slate-400 mt-1">Единый центр расчёта конкурсных баллов, проходных баллов целевого вуза, права на БВИ и плана с 5 по 11 класс.</p>
     </div>
 
     <div class="liquid p-5 rounded-3xl max-w-3xl mx-auto space-y-4">
@@ -654,12 +659,14 @@
         <div id="examCalcUnis" class="space-y-1.5 text-slate-200"></div>
       </div>
 
-      <!-- Чек-лист подготовки по классам (7–11 класс) -->
+      <!-- Чек-лист подготовки по классам (с 5 по 11 класс) -->
       <div class="p-4 rounded-2xl bg-slate-950/90 border border-indigo-500/30 text-xs space-y-2.5">
         <div class="flex justify-between items-center flex-wrap gap-2">
-          <strong class="text-indigo-300 font-bold">📅 Дорожная карта по классам (7–11 класс):</strong>
-          <div class="flex gap-1">
-            <button type="button" onclick="renderGradeRoadmap('7')" id="grBtn-7" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">7 кл.</button>
+          <strong class="text-indigo-300 font-bold">📅 Дорожная карта по классам (5–11 класс):</strong>
+          <div class="flex gap-1 flex-wrap">
+            <button type="button" onclick="renderGradeRoadmap('5')" id="grBtn-5" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">5 кл.</button>
+            <button type="button" onclick="renderGradeRoadmap('6')" id="grBtn-6" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">6 кл.</button>
+            <button type="button" onclick="renderGradeRoadmap('7')" id="grBtn-7" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">7 кл.</button>
             <button type="button" onclick="renderGradeRoadmap('8')" id="grBtn-8" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">8 кл.</button>
             <button type="button" onclick="renderGradeRoadmap('9')" id="grBtn-9" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">9 кл.</button>
             <button type="button" onclick="renderGradeRoadmap('10')" id="grBtn-10" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">10 кл.</button>
@@ -686,15 +693,15 @@
         <p id="olympFeedback" class="text-emerald-400 font-semibold hidden"></p>
       </div>
       <button type="button" onclick="tab('flagQuiz')" class="next-step-btn">
-        🎌 Шаг 6: Пройти квиз по цветам флагов &rarr;
+        🎌 Шаг 6: Пройти усложнённый квиз по цветам флагов &rarr;
       </button>
     </div>
   </section>
 
-  <!-- ВКЛАДКА 7: Квиз: Цвета Флагов -->
+  <!-- ВКЛАДКА 7: УСЛОЖНЁННЫЙ КВИЗ ПО ФЛАГАМ (ЦВЕТОВЫЕ МАРКЕРЫ ВО ВСЕХ ВАРИАНТАХ ОТВЕТА) -->
   <section id="viewFlagQuiz" class="max-w-4xl mx-auto px-3 py-6 flex-grow w-full hidden">
     <div class="text-center mb-6">
-      <span class="text-[10px] uppercase font-bold tracking-widest text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full">Геральдика и Психология Цвета • 10 Вопросов</span>
+      <span class="text-[10px] uppercase font-bold tracking-widest text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full">Повышенная сложность • Геральдика и Психология Цвета • 10 Вопросов</span>
       <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white mt-2">Квиз: Что означают цвета флагов мира?</h2>
     </div>
     <div class="liquid p-5 sm:p-7 rounded-3xl max-w-2xl mx-auto space-y-4">
@@ -752,68 +759,18 @@
         </div>
 
         <button type="button" onclick="initFlagQuiz()" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">Пройти квиз заново</button>
-        <button type="button" onclick="tab('socialHub')" class="next-step-btn">
-          🔮 Шаг 7: Перейти в Дуэль интуиции & Синергию &rarr;
+        <button type="button" onclick="tab('cvPulseHub')" class="next-step-btn">
+          📄 Шаг 7: Перейти в Портфолио, Ритм & Пульс школы &rarr;
         </button>
       </div>
     </div>
   </section>
 
-  <!-- ВКЛАДКА 8: ДУЭЛЬ ИНТУИЦИИ + КОМАНДНАЯ СИНЕРГИЯ + ГЕНЕРАТОР ПРОЕКТА ПАРЫ -->
-  <section id="viewSocialHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
+  <!-- ВКЛАДКА 8 (ОБЪЕДИНЕННАЯ): КОНСТРУКТОР CV, КАПСУЛА, РИТМ + ПУЛЬС ШКОЛЫ -->
+  <section id="viewCvPulseHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
     <div class="text-center">
-      <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Цветовая Дуэль интуиции & Командная синергия</h2>
-      <p class="text-xs text-slate-400 mt-1">Угадайте выбор одноклассника по 3 цветовым сетам, проверьте совместимость и сгенерируйте идею совместного проекта.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-      <div class="liquid p-5 rounded-3xl space-y-3.5">
-        <strong class="text-base font-bold font-h text-white block">🔮 Дуэль интуиции (3 сета)</strong>
-        <input type="text" id="duelTargetInput" placeholder="Фамилия или имя друга из базы..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
-        <div class="grid grid-cols-3 gap-2">
-          <select id="duelGuessS1" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-white"><option value="Красный">🔴 Красный</option><option value="Желтый">🟡 Желтый</option><option value="Синий">🔵 Синий</option></select>
-          <select id="duelGuessS2" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-white"><option value="Зеленый">🟢 Зеленый</option><option value="Фиолетовый">🟣 Фиолетовый</option><option value="Оранжевый">🟠 Оранжевый</option></select>
-          <select id="duelGuessS3" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-white"><option value="Белый">⚪ Белый</option><option value="Черный">⚫ Черный</option><option value="Коричневый">🟤 Коричневый</option></select>
-        </div>
-        <button type="button" onclick="runDuelCheckAdvanced()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold">Проверить интуицию &rarr;</button>
-        <div id="duelResultBox" class="p-3.5 rounded-2xl bg-slate-900/80 text-center hidden space-y-1.5">
-          <span id="duelResultBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-block"></span>
-          <p id="duelResultText" class="text-xs text-slate-200"></p>
-          <div id="duelBreakdown" class="text-[11px] text-indigo-300"></div>
-        </div>
-      </div>
-
-      <div class="liquid p-5 rounded-3xl space-y-3.5">
-        <div class="flex justify-between items-center gap-2">
-          <strong class="text-base font-bold font-h text-white">🤝 Командная синергия</strong>
-          <button type="button" onclick="copyFriendCompareLink()" class="px-2.5 py-1 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">🔗 Ссылка другу</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div><label class="block text-slate-400 mb-1">Первый участник:</label><select id="uArch" onchange="calcComp()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-white"><option value="communicator">🟡 Коммуникатор</option><option value="investor">🔴 Инвестор</option><option value="activist">🟠 Активист</option><option value="architect">🔵 Архитектор</option><option value="leader">🟣 Лидер-Стратег</option><option value="guardian">🟢 Хранитель</option></select></div>
-          <div><label class="block text-slate-400 mb-1">Второй участник:</label><select id="pArch" onchange="calcComp()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-white"><option value="investor">🔴 Инвестор</option><option value="communicator">🟡 Коммуникатор</option><option value="activist">🟠 Активист</option><option value="architect">🔵 Архитектор</option><option value="leader">🟣 Лидер-Стратег</option><option value="guardian">🟢 Хранитель</option></select></div>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-slate-900/80 text-center space-y-1.5">
-          <span id="compScore" class="text-2xl font-extrabold font-h text-emerald-400 block"></span>
-          <strong id="compTitle" class="text-xs text-indigo-300 block font-bold"></strong>
-          <p id="compDesc" class="text-[11px] text-slate-200"></p>
-          <div id="compAdvice" class="p-2.5 rounded-xl bg-slate-950/90 text-[11px] text-slate-300 text-left"></div>
-          <div id="compProjectIdea" class="p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30 text-[11px] text-amber-200 text-left"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="max-w-xl mx-auto">
-      <button type="button" onclick="tab('cvHub')" class="next-step-btn">
-        📄 Шаг 8: Сформировать Резюме, Сертификат & Визитку &rarr;
-      </button>
-    </div>
-  </section>
-
-  <!-- ВКЛАДКА 9: КОНСТРУКТОР CV, КАПСУЛА ВРЕМЕНИ, СЕРТИФИКАТ, ВИЗИТКА 9:16 И АНТИ-ВЫГОРАНИЕ -->
-  <section id="viewCvHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6">
-    <div class="text-center">
-      <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Резюме (CV), Сертификат, Визитка & Анти-выгорание</h2>
-      <p class="text-xs text-slate-400 mt-1">Соберите портфолио школьника (с избранными ВУЗами из Атласа), скачайте сертификат или карточку-визитку.</p>
+      <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white">Резюме (CV), Ритм & Цветовой Пульс школы</h2>
+      <p class="text-xs text-slate-400 mt-1">Соберите личное портфолио школьника, скачайте сертификат/визитку, настройте ритм и посмотрите аналитику параллели.</p>
     </div>
 
     <div class="liquid p-5 sm:p-7 rounded-3xl max-w-3xl mx-auto space-y-4 text-xs">
@@ -853,38 +810,81 @@
         </div>
         <div id="burnoutPlanBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
       </div>
+    </div>
 
-      <button type="button" onclick="tab('atlas')" class="next-step-btn">
-        🌍 Финал: Открыть Карту & Атлас 1100+ ВУЗов &rarr;
-      </button>
+    <!-- БЛОК ПУЛЬСА ШКОЛЫ ВНУТРИ ЭТОЙ ЖЕ ВКЛАДКИ -->
+    <div class="max-w-4xl mx-auto space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="liquid p-5 rounded-3xl space-y-3">
+          <strong class="text-sm text-white block font-h">📊 Цветовой спектр участников школы</strong>
+          <div id="pulseArchetypesChart" class="space-y-2.5"></div>
+        </div>
+        <div class="liquid p-5 rounded-3xl space-y-3">
+          <strong class="text-sm text-white block font-h">🏆 Рейтинг активности и ведущий профиль классов</strong>
+          <div id="pulseClassesList" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="liquid p-5 rounded-3xl text-xs space-y-2.5">
+        <strong class="text-sm text-white block font-h">🔥 Топ-5 популярных профессий и запросов учеников школы</strong>
+        <div id="pulseTopProfessions" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="max-w-xl mx-auto">
+        <button type="button" onclick="tab('guideHub')" class="next-step-btn">
+          📚 Шаг 8: Теория Олесена, Командная Синергия & Дуэль &rarr;
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- ВКЛАДКА 10: Пульс школы + Тепловая матрица классов -->
-  <section id="viewPulse" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-4">
-    <div class="text-center mb-4">
-      <span class="text-[10px] uppercase font-bold tracking-widest text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full">Аналитика в реальном времени</span>
-      <h2 class="text-xl sm:text-3xl font-extrabold font-h text-white mt-2">Цветовой Пульс школы & Битва классов</h2>
-      <p class="text-xs text-slate-400 mt-1">Живое распределение цветовых архетипов, доминирующие профили классов и топ профессий школы.</p>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-      <div class="liquid p-5 rounded-3xl space-y-3">
-        <strong class="text-sm text-white block font-h">📊 Цветовой спектр участников</strong>
-        <div id="pulseArchetypesChart" class="space-y-2.5"></div>
-      </div>
-      <div class="liquid p-5 rounded-3xl space-y-3">
-        <strong class="text-sm text-white block font-h">🏆 Рейтинг активности и ведущий профиль классов</strong>
-        <div id="pulseClassesList" class="space-y-2"></div>
-      </div>
-    </div>
-    <div class="liquid p-5 rounded-3xl text-xs space-y-2.5">
-      <strong class="text-sm text-white block font-h">🔥 Топ-5 популярных профессий и запросов учеников школы</strong>
-      <div id="pulseTopProfessions" class="flex flex-wrap gap-2"></div>
-    </div>
-  </section>
-
-  <!-- ВКЛАДКА 11: ТЕОРИЯ ОЛЕСЕНА + СЕМЕЙНЫЙ ПРОФИЛЬ + РОДИТЕЛЯМ -->
+  <!-- ВКЛАДКА 9 (ОБЪЕДИНЕННАЯ): ТЕОРИЯ ОЛЕСЕНА + СИНЕРГИЯ (СО ВСТРОЕННОЙ ДУЭЛЬЮ) + СЕМЬЯ И РОДИТЕЛЯМ -->
   <section id="viewGuideHub" class="max-w-5xl mx-auto px-3 py-6 flex-grow w-full hidden space-y-6 text-xs">
+    <!-- Командная синергия со встроенной Дуэлью интуиции -->
+    <div class="liquid p-5 sm:p-7 rounded-3xl space-y-4 border border-indigo-500/30">
+      <div class="flex justify-between items-center flex-wrap gap-2 border-b border-white/10 pb-2.5">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-indigo-300">Совместимость архетипов и интуитивная проверка</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white font-h">🤝 Командная синергия & 🔮 Дуэль интуиции</h3>
+        </div>
+        <button type="button" onclick="copyFriendCompareLink()" class="px-3 py-1.5 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">🔗 Ссылка другу на сравнение</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Левая часть: Синергия -->
+        <div class="p-4 rounded-2xl bg-slate-900/80 space-y-3">
+          <strong class="text-sm text-white block font-h">1. Расчёт совместимости тандема</strong>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-slate-400 mb-1">Первый участник:</label><select id="uArch" onchange="calcComp()" class="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white"><option value="communicator">🟡 Коммуникатор</option><option value="investor">🔴 Инвестор</option><option value="activist">🟠 Активист</option><option value="architect">🔵 Архитектор</option><option value="leader">🟣 Лидер-Стратег</option><option value="guardian">🟢 Хранитель</option></select></div>
+            <div><label class="block text-slate-400 mb-1">Второй участник:</label><select id="pArch" onchange="calcComp()" class="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white"><option value="investor">🔴 Инвестор</option><option value="communicator">🟡 Коммуникатор</option><option value="activist">🟠 Активист</option><option value="architect">🔵 Архитектор</option><option value="leader">🟣 Лидер-Стратег</option><option value="guardian">🟢 Хранитель</option></select></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/90 text-center space-y-1.5">
+            <span id="compScore" class="text-2xl font-extrabold font-h text-emerald-400 block"></span>
+            <strong id="compTitle" class="text-xs text-indigo-300 block font-bold"></strong>
+            <p id="compDesc" class="text-[11px] text-slate-200"></p>
+            <div id="compAdvice" class="p-2 rounded-lg bg-slate-900 text-[11px] text-slate-300 text-left"></div>
+            <div id="compProjectIdea" class="p-2 rounded-lg bg-indigo-950/50 border border-indigo-500/30 text-[11px] text-amber-200 text-left"></div>
+          </div>
+        </div>
+
+        <!-- Правая часть: Встроенная Дуэль интуиции -->
+        <div class="p-4 rounded-2xl bg-slate-900/80 space-y-3 border border-purple-500/20">
+          <strong class="text-sm text-purple-300 block font-h">2. Встроенная Дуэль: Угадай спектр друга</strong>
+          <p class="text-[11px] text-slate-400">Проверьте свою интуицию: выберите 3 цвета, которые, по вашему мнению, выбрал одноклассник в базе.</p>
+          <input type="text" id="duelTargetInput" placeholder="Фамилия или имя друга из базы..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="duelGuessS1" class="p-2 rounded-xl bg-slate-950 border border-slate-700 text-white"><option value="Красный">🔴 Красный</option><option value="Желтый">🟡 Желтый</option><option value="Синий">🔵 Синий</option></select>
+            <select id="duelGuessS2" class="p-2 rounded-xl bg-slate-950 border border-slate-700 text-white"><option value="Зеленый">🟢 Зеленый</option><option value="Фиолетовый">🟣 Фиолетовый</option><option value="Оранжевый">🟠 Оранжевый</option></select>
+            <select id="duelGuessS3" class="p-2 rounded-xl bg-slate-950 border border-slate-700 text-white"><option value="Белый">⚪ Белый</option><option value="Черный">⚫ Черный</option><option value="Коричневый">🟤 Коричневый</option></select>
+          </div>
+          <button type="button" onclick="runDuelCheckAdvanced()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">Проверить интуицию в тандеме &rarr;</button>
+          <div id="duelResultBox" class="p-3 rounded-xl bg-slate-950/90 text-center hidden space-y-1">
+            <span id="duelResultBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-block"></span>
+            <p id="duelResultText" class="text-xs text-slate-200"></p>
+            <div id="duelBreakdown" class="text-[11px] text-indigo-300"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="liquid p-5 sm:p-7 rounded-3xl space-y-4">
       <h3 class="text-xl font-extrabold text-white font-h">Методика Якоба Олесена (The Color Career Counselor)</h3>
       <p class="text-slate-300 leading-relaxed">Цветовой выбор отражает реакцию нервной системы на рабочую нагрузку. Комбинация 3 сетов формирует индивидуальную матрицу талантов и показывает зоны потенциального выгорания.</p>
@@ -973,19 +973,46 @@
 
   <div id="godAuthDialog" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/90 hidden">
     <div class="liquid w-full max-w-sm p-5 rounded-3xl space-y-3">
-      <strong class="text-sm text-red-400 font-bold">ROOT ACCESS</strong>
+      <strong class="text-sm text-red-400 font-bold">ROOT ACCESS • GOD & DEVIL</strong>
       <input type="password" id="godPassInput" onkeydown="if(event.key==='Enter') verifyGodKey()" placeholder="Мастер-пароль..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
       <div class="flex gap-2"><button type="button" onclick="verifyGodKey()" class="flex-grow py-2 rounded-xl bg-red-600 text-white font-bold text-xs">Войти</button><button type="button" onclick="document.getElementById('godAuthDialog').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs">Отмена</button></div>
     </div>
   </div>
 
-  <!-- ТЕРМИНАЛ • SYS -->
+  <!-- СВЕРХМОЩНЫЙ ТЕРМИНАЛ • SYS (РЕЖИМ БОГА И ДЬЯВОЛА ОДНОВРЕМЕННО) -->
   <div id="godModeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/90 hidden overflow-y-auto">
-    <div class="liquid w-full max-w-2xl p-5 rounded-3xl space-y-4 text-xs my-auto border border-red-500/40">
-      <div class="flex justify-between items-center border-b border-white/10 pb-2"><strong class="text-red-400 font-bold text-sm">ROOT TERMINAL • УПРАВЛЕНИЕ САЙТОМ И БАЗОЙ</strong><button type="button" onclick="document.getElementById('godModeModal').classList.add('hidden')" class="text-xl">&times;</button></div>
+    <div class="liquid w-full max-w-3xl p-5 rounded-3xl space-y-4 text-xs my-auto border border-red-500/40">
+      <div class="flex justify-between items-center border-b border-white/10 pb-2">
+        <strong class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-500 to-purple-400 font-extrabold text-sm">⚡😈 GOD & DEVIL ROOT TERMINAL • АБСОЛЮТНЫЙ КОНТРОЛЬ</strong>
+        <button type="button" onclick="document.getElementById('godModeModal').classList.add('hidden')" class="text-xl text-slate-400 hover:text-white">&times;</button>
+      </div>
 
+      <!-- Блок 1: Режим Бога vs Режим Дьявола -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/40 space-y-2">
+          <strong class="text-amber-300 block text-xs">⚡ РЕЖИМ БОГА (Созидание и Максимум):</strong>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="godUnlockAllEverything()" class="p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-left">👑 Все 10 ачивок + 9999 XP</button>
+            <button type="button" onclick="godToggleAlwaysWinDuel()" class="p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-left">🎯 100% Дуэль: <span id="godDuelStatus">Выкл</span></button>
+            <button type="button" onclick="godAutoCompleteProfile()" class="p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-left">🚀 Авто-пройти весь сайт</button>
+            <button type="button" onclick="godBoostAllUsers()" class="p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-left">✨ 100% совпадение всем</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-rose-950/30 border border-rose-500/40 space-y-2">
+          <strong class="text-rose-400 block text-xs">😈 РЕЖИМ ДЬЯВОЛА (Хаос и Стресс-тест):</strong>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="devilToggleChaosMode()" class="p-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 font-bold text-left">🔥 Инверсия спектра: <span id="devilChaosStatus">Выкл</span></button>
+            <button type="button" onclick="devilShuffleAllUsers()" class="p-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 font-bold text-left">🎲 Перемешать цвета базы</button>
+            <button type="button" onclick="godToggleLiveEdit()" class="p-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 font-bold text-left">✏️ Живая правка DOM</button>
+            <button type="button" onclick="godClearAllData()" class="p-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 font-bold text-left">💣 Стереть локальную базу</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок 2: Изменить результаты любого участника в базе -->
       <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/30 space-y-2.5">
-        <strong class="text-emerald-400 block text-xs">✏️ Изменить результаты участника в базе:</strong>
+        <strong class="text-emerald-400 block text-xs">✏️ Редактор досье любого участника:</strong>
         <select id="sysEditUserSelect" onchange="loadUserIntoSysEditor()" class="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs"></select>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <input type="text" id="sysEditClass" placeholder="Класс (7Е)" class="p-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
@@ -1006,28 +1033,22 @@
         </div>
       </div>
 
+      <!-- Блок 3: Объявление на весь сайт + Бэкап -->
       <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-indigo-500/30 space-y-2.5">
-        <strong class="text-indigo-300 block text-xs">📢 Объявление на весь сайт (видят все участники):</strong>
-        <input type="text" id="sysBannerInput" placeholder="Например: Внимание! Защита проектов в пятницу в 14:00..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
+        <strong class="text-indigo-300 block text-xs">📢 Объявление на весь сайт & Системные утилиты:</strong>
+        <input type="text" id="sysBannerInput" placeholder="Текст глобального баннера для всех участников..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
         <div class="flex flex-wrap gap-2 items-center">
           <select id="sysBannerTheme" class="p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
-            <option value="indigo">Тема: Индиго (Стандарт)</option>
-            <option value="emerald">Тема: Изумруд (Успех)</option>
-            <option value="amber">Тема: Золото (Важно)</option>
-            <option value="rose">Тема: Красный (Срочно)</option>
+            <option value="indigo">Тема: Индиго</option>
+            <option value="emerald">Тема: Изумруд</option>
+            <option value="amber">Тема: Золото</option>
+            <option value="rose">Тема: Красный</option>
           </select>
-          <button type="button" onclick="publishSiteBanner()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Опубликовать</button>
+          <button type="button" onclick="publishSiteBanner()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Опубликовать</button>
           <button type="button" onclick="clearSiteBanner()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300">Скрыть</button>
+          <button type="button" onclick="godExportJsonBackup()" class="px-3 py-2 rounded-xl bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold">💾 Скачать JSON-бэкап</button>
+          <button type="button" onclick="godResetLocalStorage()" class="px-3 py-2 rounded-xl bg-slate-800 text-amber-300 font-bold">🔄 Полный сброс</button>
         </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="godToggleLiveEdit()" class="p-2.5 rounded-xl bg-slate-900 text-left"><strong>✏️ Правка текста</strong></button>
-        <button type="button" onclick="godAddMockData()" class="p-2.5 rounded-xl bg-slate-900 text-left"><strong class="text-emerald-400">👥 + Тестовый уч.</strong></button>
-        <button type="button" onclick="godToggleAlwaysWinDuel()" class="p-2.5 rounded-xl bg-slate-900 text-left"><strong class="text-blue-400">🎯 100% Дуэль: <span id="godDuelStatus">Выкл</span></strong></button>
-        <button type="button" onclick="godClearAllData()" class="p-2.5 rounded-xl bg-slate-900 text-left"><strong class="text-red-400">💣 Очистить базу</strong></button>
-        <button type="button" onclick="godResetLocalStorage()" class="p-2.5 rounded-xl bg-slate-900 text-left"><strong class="text-amber-400">🔄 Сброс сессии</strong></button>
-        <button type="button" onclick="godDumpMemory()" class="p-2.5 rounded-xl bg-slate-900 text-left"><strong class="text-purple-400">📊 Статистика</strong></button>
       </div>
     </div>
   </div>
@@ -1037,9 +1058,119 @@
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQqCwwjgMbIo0kkwBRrJd9kZLbVlczt0M-zVd2EwoNpbZ-v1bypo0TG7HavO9yx3DC/exec";
     let user = null, isAdmin = false, picks = { set1: null, set2: null, set3: null }, curRes = null, cache = [];
-    let interviewScore = 100, godEditableMode = false, godAlwaysWinDuel = false, currentDossierIndex = -1;
+    let interviewScore = 100, godEditableMode = false, godAlwaysWinDuel = false, devilChaosMode = false, currentDossierIndex = -1;
     let userSessionLog = { searches: [], akiraLog: "Не проходил", daySimLog: "Не проходил", duelLog: "Не играл", examsLog: "Не выбрано", olympLog: "Не проходил", flagsLog: "Не пройден", compLog: "Не проверял" };
     let unlockedBadges = {}, savedUnisList = [], daySimBestScores = {};
+
+    // СИСТЕМА ТИКЕТОВ ТЕХПОДДЕРЖКИ: хранит вкладки ТОЛЬКО для тех пользователей, которые реально написали
+    let supportTickets = {};
+    let activeSupportTicketId = null;
+
+    function getCurrentUserTicketKey() {
+      if (user && user.name && user.role !== 'admin') {
+        return `${user.name} (${user.roleTxt || 'Участник'})`;
+      }
+      return null;
+    }
+
+    function renderSupportTicketsUI() {
+      const tabsEl = document.getElementById("supportTicketsTabs");
+      const msgsEl = document.getElementById("supportMessages");
+      const senderLabel = document.getElementById("supportCurrentSenderLabel");
+      if (!tabsEl || !msgsEl) return;
+
+      const myKey = getCurrentUserTicketKey();
+      if (senderLabel) {
+        senderLabel.textContent = isAdmin
+          ? "Режим куратора (просмотр обращений)"
+          : (myKey ? `Отправитель: ${myKey}` : "Отправитель: Участник исследования");
+      }
+
+      const ticketKeys = Object.keys(supportTickets).filter(k => Array.isArray(supportTickets[k]) && supportTickets[k].length > 0);
+      const unreadBadge = document.getElementById("supportUnreadBadge");
+      if (unreadBadge) {
+        if (ticketKeys.length > 0) {
+          unreadBadge.textContent = ticketKeys.length;
+          unreadBadge.classList.remove("hidden");
+        } else {
+          unreadBadge.classList.add("hidden");
+        }
+      }
+
+      // Вкладки отображаются ТОЛЬКО для людей, которые написали хотя бы 1 сообщение
+      if (ticketKeys.length > 0) {
+        tabsEl.classList.remove("hidden");
+        if (!activeSupportTicketId || !ticketKeys.includes(activeSupportTicketId)) {
+          activeSupportTicketId = (myKey && ticketKeys.includes(myKey)) ? myKey : ticketKeys[0];
+        }
+        tabsEl.innerHTML = ticketKeys.map(k => {
+          const isAct = k === activeSupportTicketId;
+          return `<button type="button" onclick="selectSupportTicket('${k.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg whitespace-nowrap font-bold transition ${isAct ? 'bg-purple-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'}">💬 ${k}</button>`;
+        }).join("");
+      } else {
+        tabsEl.classList.add("hidden");
+        activeSupportTicketId = myKey;
+      }
+
+      const list = activeSupportTicketId && supportTickets[activeSupportTicketId] ? supportTickets[activeSupportTicketId] : [];
+      if (list.length === 0) {
+        msgsEl.innerHTML = `<div class="p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20 text-slate-300">Обращений пока нет. Напишите ваш вопрос ниже — для вас автоматически откроется персональная вкладка диалога с подписью вашего имени.</div>`;
+      } else {
+        msgsEl.innerHTML = list.map(m => {
+          if (m.from === 'support') {
+            return `<div class="p-2.5 rounded-xl bg-purple-950/50 border border-purple-500/30 text-slate-200 mr-5"><strong class="text-purple-300 block text-[10px] mb-0.5">🎧 Поддержка • ${m.time}</strong>${m.text}</div>`;
+          }
+          return `<div class="p-2.5 rounded-xl bg-indigo-600/35 border border-indigo-400/30 text-white ml-5 text-right"><strong class="text-indigo-200 block text-[10px] mb-0.5">👤 ${m.sender} • ${m.time}</strong>${m.text}</div>`;
+        }).join("");
+      }
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+
+    function selectSupportTicket(ticketKey) {
+      activeSupportTicketId = ticketKey;
+      renderSupportTicketsUI();
+    }
+
+    function toggleSupportChat() {
+      supportChatBox.classList.toggle("hidden");
+      if (!supportChatBox.classList.contains("hidden")) {
+        renderSupportTicketsUI();
+      }
+    }
+
+    function sendSupportMessage() {
+      const txt = supportInput.value.trim();
+      if (!txt) return;
+      const nowTime = new Date().toLocaleTimeString("ru-RU", { hour: '2-digit', minute: '2-digit' });
+      const senderName = getCurrentUserTicketKey() || (isAdmin ? "Куратор поддержки" : "Участник исследования");
+      const targetTicket = isAdmin && activeSupportTicketId ? activeSupportTicketId : senderName;
+
+      if (!supportTickets[targetTicket]) supportTickets[targetTicket] = [];
+      supportTickets[targetTicket].push({
+        sender: senderName,
+        from: isAdmin ? 'support' : 'user',
+        text: txt,
+        time: nowTime
+      });
+
+      activeSupportTicketId = targetTicket;
+      localStorage.setItem("cp2026_support_tickets", JSON.stringify(supportTickets));
+      supportInput.value = "";
+      renderSupportTicketsUI();
+
+      if (!isAdmin) {
+        setTimeout(() => {
+          supportTickets[targetTicket].push({
+            sender: "Поддержка 2026",
+            from: 'support',
+            text: `Здравствуйте, ${senderName}! Ваше обращение зарегистрировано и сохранено во вкладке «${targetTicket}». Куратор видит ваше сообщение.`,
+            time: new Date().toLocaleTimeString("ru-RU", { hour: '2-digit', minute: '2-digit' })
+          });
+          localStorage.setItem("cp2026_support_tickets", JSON.stringify(supportTickets));
+          renderSupportTicketsUI();
+        }, 450);
+      }
+    }
 
     const COLOR_DOTS = {
       "Красный": "bg-rose-500", "Желтый": "bg-amber-400", "Синий": "bg-blue-500",
@@ -1072,6 +1203,7 @@
       const count = Object.keys(unlockedBadges).length;
       let totalXp = 0;
       BADGES_META.forEach(b => { if (unlockedBadges[b.id]) totalXp += b.xp; });
+      if (unlockedBadges["god_xp"]) totalXp = 9999;
       document.getElementById("badgeCountBtn").textContent = `${count}/10`;
       document.getElementById("headerXpBadge").textContent = `${totalXp} XP`;
       const rank = totalXp >= 1000 ? "Гранд-мастер профориентации" : (totalXp >= 500 ? "Исследователь талантов" : "Новичок спектра");
@@ -1190,13 +1322,14 @@
       } catch (e) {}
     }
 
+    // АРХЕТИПЫ С РЕАЛЬНЫМИ ВИЛКАМИ ЗАРПЛАТ ОТ НАСТОЯЩЕГО МИНИМУМА (СТАЖЕР) ДО НАСТОЯЩЕГО МАКСИМУМА (ТОП)
     const ARCHETYPES = {
-      communicator: { title: "КОММУНИКАТОР", subtitle: "Мастер переговоров, дипломатии и медиа", ideal: ["Желтый", "Фиолетовый", "Белый"], desc: "Дар убеждения, эмпатия и чувство трендов. Сферы: дипломатия, PR, продюсирование, журналистика.", burnout: "Монотонная работа в одиночку с таблицами без общения.", parentAdvice: "Поддерживайте участие в дебатах, языковых клубах и медиа.", topSalaries: [{ job: "Дипломат / PR-директор", sal: "220 000 – 450 000 ₽", stress: "6/10" }, { job: "Креативный продюсер", sal: "180 000 – 380 000 ₽", stress: "5/10" }, { job: "Бренд-стратег", sal: "200 000 – 400 000 ₽", stress: "4/10" }], timeline: [{ yr: "2026–2028", step: "Олимпиады и языки" }, { yr: "2029–2031", step: "Профильный вуз" }, { yr: "2032–2034", step: "Международные проекты" }, { yr: "2035–2036", step: "Директор по коммуникациям" }], careers: [{ t: "Цифровой дипломат", d: "Международные переговоры." }, { t: "Медиа-архитектор", d: "Управление репутацией." }, { t: "Ивент-продюсер", d: "Крупные форумы." }], unis: [{ n: "МГИМО МИД России", c: "Москва", d: "Международные отношения", u: "https://mgimo.ru" }, { n: "НИУ ВШЭ", c: "Москва", d: "Медиакоммуникации", u: "https://hse.ru" }, { n: "Curtin Singapore", c: "Сингапур", d: "Глобальный бизнес", u: "https://curtin.edu.sg" }] },
-      investor: { title: "ИНВЕСТОР", subtitle: "Аналитик капитала, финтех-аудитор и стратег", ideal: ["Красный", "Зеленый", "Черный"], desc: "Холодный расчет, внимание к цифрам и управление рисками. Сферы: банки, инвестиции, аудит.", burnout: "Хаотичные творческие задачи без четких критериев.", parentAdvice: "Поощряйте экономику, профильную математику и кейс-чемпионаты.", topSalaries: [{ job: "Инвест-аналитик", sal: "280 000 – 650 000 ₽", stress: "8/10" }, { job: "Риск-менеджер", sal: "250 000 – 500 000 ₽", stress: "6/10" }, { job: "Финансовый директор", sal: "350 000 – 800 000 ₽", stress: "8/10" }], timeline: [{ yr: "2026–2028", step: "Математика и экономика" }, { yr: "2029–2031", step: "Экономический вуз" }, { yr: "2032–2034", step: "Инвестфонд / консалтинг" }, { yr: "2035–2036", step: "Управление фондом" }], careers: [{ t: "Квантовый финансист", d: "Алгоритмы рынков." }, { t: "Риск-аудитор", d: "Защита капитала." }, { t: "Венчурный скаут", d: "Оценка стартапов." }], unis: [{ n: "Финансовый университет", c: "Москва", d: "Финансы и банки", u: "https://fa.ru" }, { n: "НИУ ВШЭ (МИЭФ)", c: "Москва", d: "Экономика и финансы", u: "https://hse.ru" }, { n: "INCEIF University", c: "Малайзия", d: "Международные финансы", u: "https://inceif.edu.my" }] },
-      activist: { title: "АКТИВИСТ", subtitle: "Мастер реального дела, прикладных технологий, гастрономии и сервиса", ideal: ["Синий", "Оранжевый", "Коричневый"], desc: "Высокая точность, выдержка и практический ум. Сферы: прикладная инженерия, гастрономия, девелопмент, сервис.", burnout: "Бесконечные совещания и бумажная отчетность без реального дела.", parentAdvice: "Обеспечьте максимум практики: лаборатории, мастерские, кулинария, спорт.", topSalaries: [{ job: "Руководитель проектов / Девелопер", sal: "250 000 – 600 000 ₽", stress: "8/10" }, { job: "Бренд-шеф ресторанного холдинга", sal: "200 000 – 450 000 ₽", stress: "7/10" }, { job: "Инженер-испытатель / Специалист БПЛА", sal: "210 000 – 420 000 ₽", stress: "6/10" }], timeline: [{ yr: "2026–2028", step: "Практикумы и проекты" }, { yr: "2029–2031", step: "Профильный вуз или колледж" }, { yr: "2032–2034", step: "Работа на производстве" }, { yr: "2035–2036", step: "Ведущий специалист" }], careers: [{ t: "Концепт-шеф гастрономии", d: "Высокая кухня и сервис." }, { t: "Прикладной биоинженер", d: "Разработка медтехники." }, { t: "Инженер-испытатель", d: "Тестирование систем." }], unis: [{ n: "Первый МГМУ им. Сеченова", c: "Москва", d: "Биоинженерия и медицина", u: "https://sechenov.ru" }, { n: "1-й МОК", c: "Москва", d: "Кулинария и сервис", u: "https://1mok.mskobr.ru" }, { n: "APU University", c: "Малайзия", d: "Прикладные технологии", u: "https://apu.edu.my" }] },
-      architect: { title: "АРХИТЕКТОР", subtitle: "Создатель ИТ-систем, искусственного интеллекта и инженерии", ideal: ["Синий", "Оранжевый", "Белый"], desc: "Системное мышление, проектирование программных платформ, нейросетей и робототехники.", burnout: "Шумные продажи и поверхностные задачи без вызова.", parentAdvice: "Предоставьте технику и доступ к хакатонам и олимпиадам по ИТ.", topSalaries: [{ job: "AI-Архитектор", sal: "300 000 – 700 000 ₽", stress: "5/10" }, { job: "Кибербезопасность", sal: "260 000 – 550 000 ₽", stress: "6/10" }, { job: "Робототехник", sal: "240 000 – 480 000 ₽", stress: "4/10" }], timeline: [{ yr: "2026–2028", step: "Код и алгоритмы" }, { yr: "2029–2031", step: "ФКН / Физтех" }, { yr: "2032–2034", step: "R&D-лаборатории" }, { yr: "2035–2036", step: "Технический директор" }], careers: [{ t: "Архитектор нейросетей", d: "Обучение ИИ." }, { t: "Цифровой двойник", d: "Умные города." }, { t: "Квантовый кодер", d: "Защита данных." }], unis: [{ n: "МФТИ (Физтех)", c: "Долгопрудный", d: "Физика и ИИ", u: "https://mipt.ru" }, { n: "МГТУ им. Баумана", c: "Москва", d: "Робототехника и ИТ", u: "https://bmstu.ru" }, { n: "Университет ИТМО", c: "Санкт-Петербург", d: "Программирование", u: "https://itmo.ru" }] },
-      leader: { title: "ЛИДЕР-СТРАТЕГ", subtitle: "Руководитель корпораций, госуправления и масштабных проектов", ideal: ["Красный", "Фиолетовый", "Черный"], desc: "Стратегическое видение и управление большими командами в условиях ответственности.", burnout: "Отсутствие полномочий принимать решения.", parentAdvice: "Доверяйте самостоятельное планирование и ответственность.", topSalaries: [{ job: "Исполнительный директор", sal: "350 000 – 900 000 ₽", stress: "9/10" }, { job: "Руководитель департамента", sal: "280 000 – 600 000 ₽", stress: "8/10" }, { job: "Основатель холдинга", sal: "300 000 – 1 000 000 ₽", stress: "8/10" }], timeline: [{ yr: "2026–2028", step: "Лидерство в проектах" }, { yr: "2029–2031", step: "Управление и право" }, { yr: "2032–2034", step: "Запуск направлений" }, { yr: "2035–2036", step: "Топ-менеджмент" }], careers: [{ t: "Антикризис-менеджер", d: "Трансформация бизнеса." }, { t: "Международный арбитр", d: "Глобальное право." }, { t: "Директор кластеров", d: "Развитие территорий." }], unis: [{ n: "МГУ им. Ломоносова", c: "Москва", d: "ВШБ и госуправление", u: "https://msu.ru" }, { n: "РАНХиГС", c: "Москва", d: "Государственное управление", u: "https://ranepa.ru" }, { n: "ВШМ СПбГУ", c: "Санкт-Петербург", d: "Международный менеджмент", u: "https://gsom.spbu.ru" }] },
-      guardian: { title: "ХРАНИТЕЛЬ", subtitle: "Эксперт медицины, биотехнологий, косметологии и безопасности", ideal: ["Синий", "Зеленый", "Коричневый"], desc: "Надежность, забота о здоровье человека и глубокая научная экспертиза.", burnout: "Агрессивная среда и постоянный аврал.", parentAdvice: "Поддерживайте углубленное изучение химии и биологии.", topSalaries: [{ job: "Дерматокосметолог", sal: "200 000 – 450 000 ₽", stress: "4/10" }, { job: "Генетик-биотехнолог", sal: "220 000 – 480 000 ₽", stress: "5/10" }, { job: "Клинический психолог", sal: "170 000 – 350 000 ₽", stress: "5/10" }], timeline: [{ yr: "2026–2028", step: "Химия и биология" }, { yr: "2029–2031", step: "Медвуз / биофак" }, { yr: "2032–2034", step: "Лаборатории и клиника" }, { yr: "2035–2036", step: "Заведующий отделением" }], careers: [{ t: "Биофармаколог", d: "Препараты долголетия." }, { t: "Эстетическая медицина", d: "Восстановление." }, { t: "Эко-аудитор", d: "Контроль среды." }], unis: [{ n: "Сеченовский Университет", c: "Москва", d: "Лечебное дело и фармация", u: "https://sechenov.ru" }, { n: "Медколледж №1", c: "Москва", d: "Диагностика и уход", u: "https://mk1.mossport.ru" }, { n: "Университет Сегеда", c: "Венгрия", d: "Медицина и фармацевтика", u: "https://u-szeged.hu" }] }
+      communicator: { title: "КОММУНИКАТОР", subtitle: "Мастер переговоров, дипломатии и медиа", ideal: ["Желтый", "Фиолетовый", "Белый"], desc: "Дар убеждения, эмпатия и чувство трендов. Сферы: дипломатия, PR, продюсирование, журналистика.", burnout: "Монотонная работа в одиночку с таблицами без общения.", parentAdvice: "Поддерживайте участие в дебатах, языковых клубах и медиа.", topSalaries: [{ job: "Дипломат / PR-директор", sal: "45 000 – 550 000 ₽", stress: "6/10" }, { job: "Креативный продюсер", sal: "50 000 – 480 000 ₽", stress: "5/10" }, { job: "Бренд-стратег", sal: "55 000 – 450 000 ₽", stress: "4/10" }], timeline: [{ yr: "2026–2028", step: "Олимпиады и языки" }, { yr: "2029–2031", step: "Профильный вуз" }, { yr: "2032–2034", step: "Международные проекты" }, { yr: "2035–2036", step: "Директор по коммуникациям" }], careers: [{ t: "Цифровой дипломат", d: "Международные переговоры." }, { t: "Медиа-архитектор", d: "Управление репутацией." }, { t: "Ивент-продюсер", d: "Крупные форумы." }], unis: [{ n: "МГИМО МИД России", c: "Москва", d: "Международные отношения", u: "https://mgimo.ru" }, { n: "НИУ ВШЭ", c: "Москва", d: "Медиакоммуникации", u: "https://hse.ru" }, { n: "Curtin Singapore", c: "Сингапур", d: "Глобальный бизнес", u: "https://curtin.edu.sg" }] },
+      investor: { title: "ИНВЕСТОР", subtitle: "Аналитик капитала, финтех-аудитор и стратег", ideal: ["Красный", "Зеленый", "Черный"], desc: "Холодный расчет, внимание к цифрам и управление рисками. Сферы: банки, инвестиции, аудит.", burnout: "Хаотичные творческие задачи без четких критериев.", parentAdvice: "Поощряйте экономику, профильную математику и кейс-чемпионаты.", topSalaries: [{ job: "Инвест-аналитик", sal: "60 000 – 850 000 ₽", stress: "8/10" }, { job: "Риск-менеджер", sal: "55 000 – 600 000 ₽", stress: "6/10" }, { job: "Финансовый директор (CFO)", sal: "90 000 – 1 200 000 ₽", stress: "8/10" }], timeline: [{ yr: "2026–2028", step: "Математика и экономика" }, { yr: "2029–2031", step: "Экономический вуз" }, { yr: "2032–2034", step: "Инвестфонд / консалтинг" }, { yr: "2035–2036", step: "Управление фондом" }], careers: [{ t: "Квантовый финансист", d: "Алгоритмы рынков." }, { t: "Риск-аудитор", d: "Защита капитала." }, { t: "Венчурный скаут", d: "Оценка стартапов." }], unis: [{ n: "Финансовый университет", c: "Москва", d: "Финансы и банки", u: "https://fa.ru" }, { n: "НИУ ВШЭ (МИЭФ)", c: "Москва", d: "Экономика и финансы", u: "https://hse.ru" }, { n: "INCEIF University", c: "Малайзия", d: "Международные финансы", u: "https://inceif.edu.my" }] },
+      activist: { title: "АКТИВИСТ", subtitle: "Мастер реального дела, прикладных технологий, гастрономии и сервиса", ideal: ["Синий", "Оранжевый", "Коричневый"], desc: "Высокая точность, выдержка и практический ум. Сферы: прикладная инженерия, гастрономия, девелопмент, сервис.", burnout: "Бесконечные совещания и бумажная отчетность без реального дела.", parentAdvice: "Обеспечьте максимум практики: лаборатории, мастерские, кулинария, спорт.", topSalaries: [{ job: "Руководитель проектов / Девелопер", sal: "65 000 – 750 000 ₽", stress: "8/10" }, { job: "Бренд-шеф ресторанного холдинга", sal: "45 000 – 550 000 ₽", stress: "7/10" }, { job: "Инженер-испытатель / БПЛА", sal: "55 000 – 480 000 ₽", stress: "6/10" }], timeline: [{ yr: "2026–2028", step: "Практикумы и проекты" }, { yr: "2029–2031", step: "Профильный вуз или колледж" }, { yr: "2032–2034", step: "Работа на производстве" }, { yr: "2035–2036", step: "Ведущий специалист" }], careers: [{ t: "Концепт-шеф гастрономии", d: "Высокая кухня и сервис." }, { t: "Прикладной биоинженер", d: "Разработка медтехники." }, { t: "Инженер-испытатель", d: "Тестирование систем." }], unis: [{ n: "Первый МГМУ им. Сеченова", c: "Москва", d: "Биоинженерия и медицина", u: "https://sechenov.ru" }, { n: "1-й МОК", c: "Москва", d: "Кулинария и сервис", u: "https://1mok.mskobr.ru" }, { n: "APU University", c: "Малайзия", d: "Прикладные технологии", u: "https://apu.edu.my" }] },
+      architect: { title: "АРХИТЕКТОР", subtitle: "Создатель ИТ-систем, искусственного интеллекта и инженерии", ideal: ["Синий", "Оранжевый", "Белый"], desc: "Системное мышление, проектирование программных платформ, нейросетей и робототехники.", burnout: "Шумные продажи и поверхностные задачи без вызова.", parentAdvice: "Предоставьте технику и доступ к хакатонам и олимпиадам по ИТ.", topSalaries: [{ job: "AI-Архитектор / ML-инженер", sal: "70 000 – 900 000 ₽", stress: "5/10" }, { job: "Архитектор кибербезопасности", sal: "65 000 – 650 000 ₽", stress: "6/10" }, { job: "Инженер-робототехник", sal: "60 000 – 550 000 ₽", stress: "4/10" }], timeline: [{ yr: "2026–2028", step: "Код и алгоритмы" }, { yr: "2029–2031", step: "ФКН / Физтех" }, { yr: "2032–2034", step: "R&D-лаборатории" }, { yr: "2035–2036", step: "Технический директор" }], careers: [{ t: "Архитектор нейросетей", d: "Обучение ИИ." }, { t: "Цифровой двойник", d: "Умные города." }, { t: "Квантовый кодер", d: "Защита данных." }], unis: [{ n: "МФТИ (Физтех)", c: "Долгопрудный", d: "Физика и ИИ", u: "https://mipt.ru" }, { n: "МГТУ им. Баумана", c: "Москва", d: "Робототехника и ИТ", u: "https://bmstu.ru" }, { n: "Университет ИТМО", c: "Санкт-Петербург", d: "Программирование", u: "https://itmo.ru" }] },
+      leader: { title: "ЛИДЕР-СТРАТЕГ", subtitle: "Руководитель корпораций, госуправления и масштабных проектов", ideal: ["Красный", "Фиолетовый", "Черный"], desc: "Стратегическое видение и управление большими командами в условиях ответственности.", burnout: "Отсутствие полномочий принимать решения.", parentAdvice: "Доверяйте самостоятельное планирование и ответственность.", topSalaries: [{ job: "Исполнительный директор (CEO)", sal: "80 000 – 1 500 000 ₽", stress: "9/10" }, { job: "Руководитель департамента", sal: "70 000 – 750 000 ₽", stress: "8/10" }, { job: "Международный юрист / Партнер", sal: "65 000 – 1 100 000 ₽", stress: "8/10" }], timeline: [{ yr: "2026–2028", step: "Лидерство в проектах" }, { yr: "2029–2031", step: "Управление и право" }, { yr: "2032–2034", step: "Запуск направлений" }, { yr: "2035–2036", step: "Топ-менеджмент" }], careers: [{ t: "Антикризис-менеджер", d: "Трансформация бизнеса." }, { t: "Международный арбитр", d: "Глобальное право." }, { t: "Директор кластеров", d: "Развитие территорий." }], unis: [{ n: "МГУ им. Ломоносова", c: "Москва", d: "ВШБ и госуправление", u: "https://msu.ru" }, { n: "РАНХиГС", c: "Москва", d: "Государственное управление", u: "https://ranepa.ru" }, { n: "ВШМ СПбГУ", c: "Санкт-Петербург", d: "Международный менеджмент", u: "https://gsom.spbu.ru" }] },
+      guardian: { title: "ХРАНИТЕЛЬ", subtitle: "Эксперт медицины, биотехнологий, косметологии и безопасности", ideal: ["Синий", "Зеленый", "Коричневый"], desc: "Надежность, забота о здоровье человека и глубокая научная экспертиза.", burnout: "Агрессивная среда и постоянный аврал.", parentAdvice: "Поддерживайте углубленное изучение химии и биологии.", topSalaries: [{ job: "Врач-хирург / Дерматокосметолог", sal: "45 000 – 650 000 ₽", stress: "6/10" }, { job: "Генетик-биотехнолог", sal: "50 000 – 550 000 ₽", stress: "5/10" }, { job: "Клинический нейропсихолог", sal: "40 000 – 420 000 ₽", stress: "5/10" }], timeline: [{ yr: "2026–2028", step: "Химия и биология" }, { yr: "2029–2031", step: "Медвуз / биофак" }, { yr: "2032–2034", step: "Лаборатории и клиника" }, { yr: "2035–2036", step: "Заведующий отделением" }], careers: [{ t: "Биофармаколог", d: "Препараты долголетия." }, { t: "Эстетическая медицина", d: "Восстановление." }, { t: "Эко-аудитор", d: "Контроль среды." }], unis: [{ n: "Сеченовский Университет", c: "Москва", d: "Лечебное дело и фармация", u: "https://sechenov.ru" }, { n: "Медколледж №1", c: "Москва", d: "Диагностика и уход", u: "https://mk1.mossport.ru" }, { n: "Университет Сегеда", c: "Венгрия", d: "Медицина и фармацевтика", u: "https://u-szeged.hu" }] }
     };
 
     // БАЗА НА 600 ИЗВЕСТНЫХ ЛИЧНОСТЕЙ С ЦВЕТОВЫМИ СПЕКТРАМИ ОЛЕСЕНА
@@ -1910,7 +2043,7 @@
     }
     function resetAtlasFilters() { document.getElementById("atlasSearchInput").value = ""; setAtlasFilterRegion('all'); resetWorldMapView(); }
 
-    // СИМУЛЯТОР 1 ДНЯ: 20 ПРОФЕССИЙ × 10 ЭТАПОВ + РЕЖИМ СТРЕССА + СЕКРЕТНЫЕ РАЗВИЛКИ + МЕДАЛИ СМЕН
+    // СИМУЛЯТОР 1 ДНЯ: 20 ПРОФЕССИЙ × 10 ЭТАПОВ
     const PROFESSIONS_20 = [
       { id: "surgeon", name: "🩺 Кардиохирург (Роботизированная хирургия)", env: "Операционный блок клиники", tool: "хирургический комплекс da Vinci", risk: "резкое колебание давления пациента во время этапа" },
       { id: "ai", name: "💻 AI-Архитектор (Нейросети и LLM)", env: "R&D-лаборатория искусственного интеллекта", tool: "вычислительный кластер GPU", risk: "падение точности модели на контрольном датасете" },
@@ -2027,7 +2160,6 @@
       const bonusBadge = document.getElementById("dsBonusEventBadge");
       const stressOn = document.getElementById("dsStressModeChk")?.checked;
 
-      // Секретная сюжетная развилка на 7-м этапе при высокой репутации
       if (curDayStep === 6 && dsR >= 95) {
         if (bonusBadge) bonusBadge.classList.remove("hidden");
         dsTimeBadge.textContent = "17:00 • Эксклюзивное приглашение";
@@ -2097,20 +2229,22 @@
     }
     function restartCurrentDaySim() { startDaySim(curDayProfId); }
 
-    // ДОРОЖНАЯ КАРТА ПО КЛАССАМ (7–11 КЛАСС)
+    // ДОРОЖНАЯ КАРТА ПО КЛАССАМ (С 5 ПО 11 КЛАСС)
     const GRADE_ROADMAPS = {
-      "7": "• <strong>7 класс (Старт спектра):</strong> Определите ведущий цветовой архетип, участвуйте в школьном и муниципальном этапах ВсОШ по 3–4 предметам, начните вести портфолио проектов и попробуйте себя в Симуляторе 20 профессий.",
+      "5": "• <strong>5 класс (Первые шаги и кружки):</strong> Попробуйте себя в 4–5 разных школьных кружках (робототехника, биология, дебаты, шахматы, языки), пройдите школьный этап ВсОШ и начните собирать первые грамоты в портфолио.",
+      "6": "• <strong>6 класс (Поиск своего цвета):</strong> Определите, какие задачи приносят больше энергии (цифры, люди, природа или техника), запишитесь в профильные онлайн-школы или олимпиадные сборные города.",
+      "7": "• <strong>7 класс (Старт спектра):</strong> Определите ведущий цветовой архетип, участвуйте в школьном и муниципальном этапах ВсОШ по 3–4 предметам и пройдите Симулятор 20 профессий.",
       "8": "• <strong>8 класс (Углубление профиля):</strong> Выберите 2 профильных предмета для перечневых олимпиад («Высшая проба», «Ломоносов», «Физтех»), подтяните иностранный язык до уровня B1 и посетите дни открытых дверей профильных лицеев.",
       "9": "• <strong>9 класс (Выбор траектории ОГЭ / СПО):</strong> Сдайте ОГЭ по профильным предметам на «5», выберите профильный 10 класс (ИТ, химбио, соцэконом) или топовый колледж из Атласа (например, 1-й МОК или Медколледж №1).",
       "10": "• <strong>10 класс (Олимпиадный рывок на БВИ):</strong> Главный год для получения диплома перечневой олимпиады I–II уровня или выхода на заключительный этап ВсОШ — это даст право поступления БВИ (без экзаменов) в 11 классе.",
       "11": "• <strong>11 класс (Финишная прямая ЕГЭ & БВИ):</strong> Подтвердите олимпиадный диплом баллом ЕГЭ (обычно от 75+ баллов), соберите индивидуальные достижения (+10 баллов за медаль, ГТО и волонтёрство) и подайте документы в 5 вузов мечты."
     };
     function renderGradeRoadmap(g) {
-      ["7","8","9","10","11"].forEach(k => {
+      ["5","6","7","8","9","10","11"].forEach(k => {
         const b = document.getElementById(`grBtn-${k}`);
         if (b) b.className = k === g ? "px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold" : "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300";
       });
-      document.getElementById("gradeRoadmapBody").innerHTML = GRADE_ROADMAPS[g] || GRADE_ROADMAPS["7"];
+      document.getElementById("gradeRoadmapBody").innerHTML = GRADE_ROADMAPS[g] || GRADE_ROADMAPS["5"];
     }
 
     // ОБРАТНЫЙ КАЛЬКУЛЯТОР: ОТ ВУЗА МЕЧТЫ К БАЛЛАМ
@@ -2188,20 +2322,23 @@
       document.getElementById("pulseTopProfessions").innerHTML = displayProfs.map(([p, c], i) => `<span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-indigo-500/30 text-slate-200 font-semibold">#${i+1} ${p} <strong class="text-indigo-400 ml-1">(${c})</strong></span>`).join("");
     }
 
-    // КОНСТРУКТОР CV, СЕРТИФИКАТ, ВИЗИТКА 9:16 И АНТИ-ВЫГОРАНИЕ
+    // КОНСТРУКТОР CV, СЕРТИФИКАТ, ВИЗИТКА 9:16 И АНТИ-ВЫГОРАНИЕ (БЕЗ ЗАШИТЫХ ИМЕН)
     function generateStudentCV() {
       unlockBadge("b_cv"); playSnd('success');
       const goal = cvGoalsInput.value.trim() || "Поступление в ведущий профильный университет (БВИ / ЕГЭ 270+)";
       const skills = cvSkillsInput.value.trim() || "Английский язык, проектная деятельность, цифровой анализ";
       const savedStr = savedUnisList.length ? savedUnisList.join(", ") : "Выбираются в Атласе 1100+ ВУЗов";
-      cvOutName.textContent = user ? user.name : "Участник исследования";
-      cvOutMeta.textContent = `Класс / Статус: ${user ? user.roleTxt : "7Е"} • Архетип Олесена: ${curRes ? curRes.title : "Определяется"}`;
+      const displayName = (user && user.name && user.role !== 'admin') ? user.name : "Участник исследования";
+      const displayClass = (user && user.roleTxt && user.role !== 'admin') ? user.roleTxt : "Школьник";
+      cvOutName.textContent = displayName;
+      cvOutMeta.textContent = `Класс / Статус: ${displayClass} • Архетип Олесена: ${curRes ? curRes.title : "Определяется"}`;
       cvOutBody.innerHTML = `<p><strong>🎯 Образовательная цель:</strong> ${goal}</p><p><strong>⭐ Шорт-лист ВУЗов из Атласа:</strong> ${savedStr}</p><p><strong>🎨 Цветовой профиль:</strong> ${curRes ? `${curRes.chosen.join(" + ")} — ${curRes.desc}` : "Пройдите цветовой тест."}</p><p><strong>⚡ Практический опыт:</strong> ${userSessionLog.daySimLog} | ${userSessionLog.akiraLog}</p><p><strong>🛠️ Навыки:</strong> ${skills}</p><p><strong>📅 Капсула времени (2026 → 2031):</strong> 2026–2027: олимпиады; 2028–2029: профильный класс; 2030–2031: поступление на бюджет.</p>`;
       syncUserRecord();
     }
 
     function downloadCertificate() {
       unlockBadge("b_cv"); playSnd('success');
+      const displayName = (user && user.name && user.role !== 'admin') ? `${user.name} (${user.roleTxt})` : "Участник исследования 2026";
       const cv = document.createElement("canvas"); cv.width = 900; cv.height = 560;
       const x = cv.getContext("2d");
       const gr = x.createLinearGradient(0, 0, 900, 560); gr.addColorStop(0, "#090d16"); gr.addColorStop(1, "#1e1b4b");
@@ -2212,7 +2349,7 @@
       x.strokeStyle = "#f59e0b"; x.lineWidth = 3; x.strokeRect(20, 20, 860, 520);
       x.fillStyle = "#fbbf24"; x.font = "bold 18px sans-serif"; x.fillText("СЕРТИФИКАТ ПРОФОРИЕНТАЦИИ • COLORS & PROFESSIONS 2026", 55, 75);
       x.fillStyle = "#94a3b8"; x.font = "15px sans-serif"; x.fillText("Настоящим подтверждается, что участник", 55, 130);
-      x.fillStyle = "#ffffff"; x.font = "bold 34px sans-serif"; x.fillText(user ? `${user.name} (${user.roleTxt})` : "Участник исследования 2026", 55, 180);
+      x.fillStyle = "#ffffff"; x.font = "bold 34px sans-serif"; x.fillText(displayName, 55, 180);
       x.fillStyle = "#c084fc"; x.font = "bold 26px sans-serif"; x.fillText(`Ведущий архетип: ${curRes ? curRes.title : "ИССЛЕДОВАТЕЛЬ"}`, 55, 240);
       x.fillStyle = "#38bdf8"; x.font = "bold 16px sans-serif"; x.fillText(`Цветовой код Олесена: ${curRes ? curRes.chosen.join(" + ") : "Индивидуальный спектр"}`, 55, 280);
       x.fillStyle = "#cbd5e1"; x.font = "16px sans-serif"; x.fillText(`Симулятор 1 дня: ${userSessionLog.daySimLog}`, 55, 320);
@@ -2223,6 +2360,8 @@
 
     function downloadStoryCard() {
       unlockBadge("b_cv"); playSnd('success');
+      const displayName = (user && user.name && user.role !== 'admin') ? user.name : "Участник 2026";
+      const displayClass = (user && user.roleTxt && user.role !== 'admin') ? user.roleTxt : "Школьник";
       const cv = document.createElement("canvas"); cv.width = 540; cv.height = 960;
       const x = cv.getContext("2d");
       const gr = x.createLinearGradient(0, 0, 540, 960); gr.addColorStop(0, "#05070e"); gr.addColorStop(1, "#1e1b4b");
@@ -2232,8 +2371,8 @@
       x.fillStyle = spec; x.fillRect(30, 30, 480, 10);
       x.strokeStyle = "rgba(168,85,247,0.6)"; x.lineWidth = 3; x.strokeRect(30, 30, 480, 900);
       x.fillStyle = "#818cf8"; x.font = "bold 18px sans-serif"; x.fillText("COLORS & PROFESSIONS 2026", 60, 95);
-      x.fillStyle = "#ffffff"; x.font = "bold 32px sans-serif"; x.fillText(user ? user.name : "Участник 2026", 60, 165);
-      x.fillStyle = "#94a3b8"; x.font = "18px sans-serif"; x.fillText(`Класс / Статус: ${user ? user.roleTxt : "7Е"}`, 60, 200);
+      x.fillStyle = "#ffffff"; x.font = "bold 32px sans-serif"; x.fillText(displayName, 60, 165);
+      x.fillStyle = "#94a3b8"; x.font = "18px sans-serif"; x.fillText(`Класс / Статус: ${displayClass}`, 60, 200);
       x.fillStyle = "#c084fc"; x.font = "bold 36px sans-serif"; x.fillText(curRes ? curRes.title : "ИССЛЕДОВАТЕЛЬ", 60, 290);
       x.fillStyle = "#e2e8f0"; x.font = "17px sans-serif"; x.fillText(curRes ? curRes.subtitle : "Индивидуальный спектр талантов", 60, 328);
       x.fillStyle = "#38bdf8"; x.font = "bold 20px sans-serif"; x.fillText(`Спектр: ${curRes ? curRes.chosen.join(" + ") : "3 цвета Олесена"}`, 60, 405);
@@ -2251,18 +2390,58 @@
         <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30"><strong class="text-emerald-400 block mb-1">🔋 Источник энергии:</strong><p class="text-slate-300">${a.parentAdvice}</p></div>`;
     }
 
-    // КВИЗ ПО ФЛАГАМ
+    // УСЛОЖНЁННЫЙ КВИЗ ПО ФЛАГАМ (ЦВЕТОВЫЕ МАРКЕРЫ ВО ВСЕХ ВАРИАНТАХ ОТВЕТА)
     const FLAG_QUIZ_DATA = [
-      { country: "1. Россия", visual: `<div class="w-full h-1/3 bg-white"></div><div class="w-full h-1/3 bg-blue-600"></div><div class="w-full h-1/3 bg-red-600"></div>`, q: "Что символизируют белый, синий и красный цвета российского триколора?", options: ["Благородство (белый), верность и честность (синий), мужество и великодушие (красный)", "Зиму, реки и восход солнца", "Торговлю, науку и промышленность"], correct: 0, fact: "Триколор появился при Петре I для первых русских военных кораблей. В системе Олесена это союз свободы (Белый), глубины идей (Синий) и воли к победе (Красный)." },
-      { country: "2. Китай (КНР)", visual: `<div class="w-full h-full bg-red-600 flex items-start p-3"><span class="text-amber-300 text-2xl font-bold">★ ⋯</span></div>`, q: "Что означает сочетание красного поля и золотых звезд на флаге Китая?", options: ["Огненного дракона и пустыню Гоби", "Красный — энергия созидания и удача; желтый — свет, мудрость и единство народа", "Климат юга и золотые запасы"], correct: 1, fact: "В китайской культуре красный (Хун) — главный цвет счастья и праздника, а желтый веками принадлежал императорскому двору." },
-      { country: "3. ОАЭ", visual: `<div class="w-full h-full flex"><div class="w-1/4 h-full bg-red-600"></div><div class="w-3/4 h-full flex flex-col"><div class="w-full h-1/3 bg-emerald-600"></div><div class="w-full h-1/3 bg-white"></div><div class="w-full h-1/3 bg-black"></div></div></div>`, q: "Что символизируют зеленый, белый, черный и красный цвета на флаге ОАЭ?", options: ["Процветание (зеленый), мир (белый), нефтяное богатство и твердость разума (черный), отвагу (красный)", "Четыре времени года", "Четыре эмирата"], correct: 0, fact: "Флаг в 1971 году придумал 19-летний юноша Абдулла Аль Маина, наделив черный цвет смыслом богатства недр и силы ума." },
-      { country: "4. Бразилия", visual: `<div class="w-full h-full bg-emerald-600 flex items-center justify-center"><div class="w-24 h-16 bg-amber-400 rotate-12 flex items-center justify-center"><div class="w-9 h-9 rounded-full bg-blue-700 border-2 border-white"></div></div></div>`, q: "Что означают зеленый фон и желтый ромб на флаге Бразилии?", options: ["Футбольные поля и пляжи", "Бескрайние леса Амазонии (зеленый) и золотые недра страны (желтый)", "Океан и солнце"], correct: 1, fact: "Внутри синего круга изображено звездное небо над Рио-де-Жанейро утром 15 ноября 1889 года в момент провозглашения республики." },
-      { country: "5. Индия", visual: `<div class="w-full h-full flex flex-col"><div class="w-full h-1/3 bg-orange-500"></div><div class="w-full h-1/3 bg-white flex items-center justify-center"><span class="text-blue-800 font-bold">☸</span></div><div class="w-full h-1/3 bg-emerald-600"></div></div>`, q: "Что означает верхняя шафраново-оранжевая полоса на флаге Индии?", options: ["Мужество, бескорыстие и готовность к созидательному труду", "Индийские специи", "Закат над океаном"], correct: 0, fact: "Синее колесо Ашоки в центре имеет 24 спицы — символ непрерывного движения вперед и 24 часов в сутках." },
-      { country: "6. ЮАР", visual: `<div class="w-full h-full flex flex-col"><div class="w-full h-1/3 bg-red-600"></div><div class="w-full h-1/3 bg-emerald-600 border-y-4 border-white flex items-center pl-3"><span class="text-amber-400 font-bold">▶</span></div><div class="w-full h-1/3 bg-blue-700"></div></div>`, q: "Что символизирует зеленая Y-образная полоса на 6-цветном флаге ЮАР?", options: ["Слияние двух океанов", "Объединение разных культур и народов в единый путь в общее будущее", "Схему шахт"], correct: 1, fact: "Флаг ЮАР — единственный государственный флаг в мире с 6 основными цветами без герба." },
-      { country: "7. Сербия", visual: `<div class="w-full h-full flex flex-col"><div class="w-full h-1/3 bg-red-600"></div><div class="w-full h-1/3 bg-blue-700"></div><div class="w-full h-1/3 bg-white"></div></div>`, q: "Что символизирует белая полоса в нижней части флага Сербии?", options: ["Чистоту помыслов, материнское молоко и свет свободы", "Снег в горах", "Мраморные крепости"], correct: 0, fact: "Панславянские цвета (красный, синий, белый) подчеркивают историческое родство и дружбу России и Сербии." },
-      { country: "8. Франция", visual: `<div class="w-full h-full flex"><div class="w-1/3 h-full bg-blue-800"></div><div class="w-1/3 h-full bg-white"></div><div class="w-1/3 h-full bg-red-600"></div></div>`, q: "С каким девизом связаны синий, белый и красный цвета флага Франции?", options: ["Наука, Искусство, Мода", "Свобода (синий), Равенство (белый), Братство (красный)", "Лаванда, Альпы, Виноград"], correct: 1, fact: "Синий и красный — исторические цвета Парижа, между которыми был помещен белый цвет национального единства." },
-      { country: "9. Япония", visual: `<div class="w-full h-full bg-white flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-red-600"></div></div>`, q: "Что символизируют белое поле и красный круг на флаге Японии «Хиномару»?", options: ["Честность и чистоту (белый) и восходящее солнце, энергию (красный)", "Сакуру и вулкан Фудзи", "Бумагу и печать"], correct: 0, fact: "В психологии цвета сочетание чистого Белого и яркого Красного дает максимальный контраст спокойствия и энергии." },
-      { country: "10. Италия", visual: `<div class="w-full h-full flex"><div class="w-1/3 h-full bg-emerald-600"></div><div class="w-1/3 h-full bg-white"></div><div class="w-1/3 h-full bg-red-600"></div></div>`, q: "Какие три добродетели символизируют зеленый, белый и красный цвета флага Италии?", options: ["Базилик, моцареллу и томаты", "Надежду (зеленый), веру (белый) и милосердие/любовь (красный)", "Три моря"], correct: 1, fact: "В 1889 году в Неаполе в честь королевы Маргариты создали пиццу «Маргарита» именно в цветах итальянского флага!" }
+      { country: "1. Россия", visual: `<div class="w-full h-1/3 bg-white"></div><div class="w-full h-1/3 bg-blue-600"></div><div class="w-full h-1/3 bg-red-600"></div>`, q: "Какая геральдическая трактовка трёх полос российского триколора закрепилась в официальной символике?", options: [
+        "⚪ Благородство и чистота (белый), 🔵 верность и честность (синий), 🔴 мужество и великодушие (красный)",
+        "⚪ Снежные просторы Сибири (белый), 🔵 Балтийское и Чёрное моря (синий), 🔴 княжеская власть (красный)",
+        "⚪ Православная вера (белый), 🔵 славянское братство (синий), 🔴 торговый флот Петра I (красный)"
+      ], correct: 0, fact: "Бело-сине-красный флаг был поднят Петром I на первых русских кораблях в 1693 году. В системе Олесена это союз свободы (Белый), глубины идей (Синий) и воли к победе (Красный)." },
+      { country: "2. Китай (КНР)", visual: `<div class="w-full h-full bg-red-600 flex items-start p-3"><span class="text-amber-300 text-2xl font-bold">★ ⋯</span></div>`, q: "Что в геральдике КНР символизируют алое полотнище и асимметричное расположение 5 золотых звёзд?", options: [
+        "🔴 Пять исторических династий Китая (красный) и 🟡 пять великих рек страны (жёлтый)",
+        "🔴 Энергию созидания и победы (красный); 🟡 свет, мудрость и единство вокруг единого центра (жёлтый)",
+        "🔴 Огненного дракона юга (красный) и 🟡 пустыню Такла-Макан (жёлтый)"
+      ], correct: 1, fact: "В традиционной китайской культуре красный (Хун) символизирует удачу и созидательную энергию, а золотисто-жёлтый веками оставался цветом мудрости и императорского двора." },
+      { country: "3. ОАЭ", visual: `<div class="w-full h-full flex"><div class="w-1/4 h-full bg-red-600"></div><div class="w-3/4 h-full flex flex-col"><div class="w-full h-1/3 bg-emerald-600"></div><div class="w-full h-1/3 bg-white"></div><div class="w-full h-1/3 bg-black"></div></div></div>`, q: "Какое значение в 1971 году автор флага ОАЭ Абдулла Аль Маина вложил в чёрную нижнюю полосу?", options: [
+        "⚫ Ночное небо над пустыней Руб-эль-Хали и стойкость кочевников",
+        "⚫ Нефтяное богатство недр и твёрдость разума в сложных испытаниях",
+        "⚫ Траур по погибшим в морских походах"
+      ], correct: 1, fact: "Пан-арабские цвета на флаге ОАЭ означают: зелёный — процветание, белый — мир и чистоту, чёрный — богатство недр и силу разума, красный — отвагу." },
+      { country: "4. Бразилия", visual: `<div class="w-full h-full bg-emerald-600 flex items-center justify-center"><div class="w-24 h-16 bg-amber-400 rotate-12 flex items-center justify-center"><div class="w-9 h-9 rounded-full bg-blue-700 border-2 border-white"></div></div></div>`, q: "Какой исторический момент запечатлён на синей сфере в центре жёлтого ромба флага Бразилии?", options: [
+        "🔵 Созвездие Южный Крест в момент открытия Америки в 1492 году",
+        "🔵 Расположение 27 звёзд над Рио-де-Жанейро утром 15 ноября 1889 года (день провозглашения республики)",
+        "🔵 Карту течения Амазонки и притоков на фоне ночного океана"
+      ], correct: 1, fact: "Каждая из 27 звёзд на синем круге соответствует конкретному штату Бразилии и Федеральному округу." },
+      { country: "5. Индия", visual: `<div class="w-full h-full flex flex-col"><div class="w-full h-1/3 bg-orange-500"></div><div class="w-full h-1/3 bg-white flex items-center justify-center"><span class="text-blue-800 font-bold">☸</span></div><div class="w-full h-1/3 bg-emerald-600"></div></div>`, q: "Почему в центре флага Индии «Тиранга» размещена именно синяя чакра Ашоки с 24 спицами?", options: [
+        "🔵 Символ 24 штатов Индии и водных ресурсов Ганга",
+        "🔵 Символ вечного закона движения (Дхармы) и непрерывного развития в течение 24 часов",
+        "🔵 Знак 24 главных ремёсел и торговли в Индийском океане"
+      ], correct: 1, fact: "Шафраново-оранжевый означает мужество и бескорыстие, белый — истину и мир, зелёный — плодородие, а синяя Чакра — непрерывное движение вперёд." },
+      { country: "6. ЮАР", visual: `<div class="w-full h-full flex flex-col"><div class="w-full h-1/3 bg-red-600"></div><div class="w-full h-1/3 bg-emerald-600 border-y-4 border-white flex items-center pl-3"><span class="text-amber-400 font-bold">▶</span></div><div class="w-full h-1/3 bg-blue-700"></div></div>`, q: "В чём главная геральдическая уникальность государственного флага ЮАР, принятого в 1994 году?", options: [
+        "🟢 Это единственный флаг в мире, состоящий из 6 основных цветов без единого герба или надписи",
+        "🟡 Единственный флаг, который разрешено поднимать только по праздникам",
+        "🔴 Единственный флаг, пропорции которого меняются в зависимости от региона"
+      ], correct: 0, fact: "Зелёная Y-образная полоса символизирует схождение разных культурных путей в единую дорогу в общее будущее." },
+      { country: "7. Сербия", visual: `<div class="w-full h-full flex flex-col"><div class="w-full h-1/3 bg-red-600"></div><div class="w-full h-1/3 bg-blue-700"></div><div class="w-full h-1/3 bg-white"></div></div>`, q: "Почему порядок полос на государственном флаге Сербии (красный-синий-белый) перевёрнут относительно флага России?", options: [
+        "🔴 Это исторические цвета сербского средневекового герба, закреплённые конституцией 1835 года",
+        "🔵 Ошибка типографии при печати первых знамён в XIX веке",
+        "⚪ Символ выхода страны к Адриатическому морю"
+      ], correct: 0, fact: "Красный символизирует мужество защитников страны, синий — чистое небо и веру, белый — свет свободы и материнскую заботу." },
+      { country: "8. Франция", visual: `<div class="w-full h-full flex"><div class="w-1/3 h-full bg-blue-800"></div><div class="w-1/3 h-full bg-white"></div><div class="w-1/3 h-full bg-red-600"></div></div>`, q: "Как исторически сформировался французский вертикальный триколор в 1789 году?", options: [
+        "🔵 Синий и 🔴 красный цвета Парижа объединили с ⚪ белым цветом королевского штандарта",
+        "🔵 Цвета трёх провинций: Нормандии, ⚪ Бретани и 🔴 Прованса",
+        "🔵 Морской флот (синий), ⚪ альпийские ледники (белый) и 🔴 виноделие (красный)"
+      ], correct: 0, fact: "Позднее три цвета стали ассоциироваться с девизом: «Свобода, Равенство, Братство»." },
+      { country: "9. Япония", visual: `<div class="w-full h-full bg-white flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-red-600"></div></div>`, q: "Как официально называется государственный флаг Японии и какой цветовой принцип лежит в его основе?", options: [
+        "🔴 «Ниссёки» / «Хиномару» (солнечный круг): максимальный контраст чистоты (белый) и жизненной энергии (красный)",
+        "⚪ «Сакура-бан»: символ весеннего цветения и императорской печати",
+        "🔴 «Аматэрасу»: символ вулкана Фудзи на фоне утреннего тумана"
+      ], correct: 0, fact: "В психологии цвета сочетание чистого Белого и насыщенного Красного мгновенно фокусирует внимание и даёт импульс к действию." },
+      { country: "10. Италия", visual: `<div class="w-full h-full flex"><div class="w-1/3 h-full bg-emerald-600"></div><div class="w-1/3 h-full bg-white"></div><div class="w-1/3 h-full bg-red-600"></div></div>`, q: "Какая философская триада добродетелей традиционно связывается с зелёным, белым и красным цветами флага Италии?", options: [
+        "🟢 Надежда (зелёный), ⚪ вера (белый) и 🔴 милосердие/любовь (красный)",
+        "🟢 Равнины Ломбардии (зелёный), ⚪ снега Альп (белый) и 🔴 вулканы Сицилии (красный)",
+        "🟢 Оливковые рощи (зелёный), ⚪ мрамор Каррары (белый) и 🔴 томаты Неаполя (красный)"
+      ], correct: 0, fact: "Итальянский триколор появился в 1797 году, а в 1889 году в Неаполе в честь него создали знаменитую пиццу «Маргарита»." }
     ];
 
     let fqIdx = 0, fqScore = 0, fqDone = false;
@@ -2285,7 +2464,7 @@
         if (i === item.correct) b.className = "w-full text-left p-3.5 rounded-xl bg-emerald-600/30 border-2 border-emerald-400 text-white font-bold";
         else if (i === idx && !ok) b.className = "w-full text-left p-3.5 rounded-xl bg-rose-600/30 border-2 border-rose-400 text-rose-200";
       });
-      fqVerdictTitle.textContent = ok ? "✅ Верно! Факт о цветах флага:" : "💡 Историческая справка:";
+      fqVerdictTitle.textContent = ok ? "✅ Верно! Геральдический разбор:" : "💡 Правильный ответ и справка:";
       fqFactText.textContent = item.fact;
       fqNextBtn.textContent = fqIdx + 1 < 10 ? "Следующий флаг →" : "Итоги квиза →";
       fqFactBox.classList.remove("hidden");
@@ -2298,7 +2477,7 @@
         fqActiveArea.classList.add("hidden"); fqFinalScreen.classList.remove("hidden");
         const rank = fqScore >= 8 ? "Эксперт геральдики" : (fqScore >= 5 ? "Знаток символики" : "Исследователь флагов");
         fqFinalTitle.textContent = `Результат квиза: ${fqScore} из 10!`;
-        fqFinalDesc.textContent = `Вы успешно изучили символику цветов 10 государственных флагов. Ваш статус: ${rank}.`;
+        fqFinalDesc.textContent = `Вы успешно прошли усложнённый квиз по символике 10 государственных флагов. Ваш статус: ${rank}.`;
         fqRankBadge.textContent = `Ранг: ${rank} (${fqScore * 10}%)`;
         syncUserRecord({ flagsLog: `${fqScore} из 10 (${rank})` });
       }
@@ -2312,7 +2491,7 @@
       customFlagMeaning.textContent = `Ваш персональный флаг объединяет: ${m1}, ${m2} и ${m3}.`;
     }
 
-    // АВТОРИЗАЦИЯ И НАВИГАЦИЯ
+    // АВТОРИЗАЦИЯ И НАВИГАЦИЯ (9 КОМПАКТНЫХ ВКЛАДОК)
     function setRole(r) {
       playSnd('click');
       ["fStudent","fTeacher","fParent","fAdmin"].forEach(id => document.getElementById(id).style.display = "none");
@@ -2329,6 +2508,7 @@
       if (r === 'teacher') { const f = tFullName.value.trim(), s = tSubject.value.trim(); if (!f||!s) return alert("Заполните поля!"); user = { name:f, role:'teacher', roleTxt:`[Учитель] ${s}` }; }
       if (r === 'parent') { const p = pName.value.trim(), c = pChildName.value.trim(), cl = normalizeClassStr(pChildClass.value); if (!p||!c||!cl) return alert("Заполните поля!"); user = { name:`${p} (Род. ${c})`, role:'parent', roleTxt:`[Родитель] ${cl}` }; }
       localStorage.setItem("cp2026_user", JSON.stringify(user)); applyUserToUI(); authModal.style.display = "none"; playSnd('success');
+      renderSupportTicketsUI();
       syncUserRecord();
     }
     function loginAdmin() {
@@ -2343,27 +2523,19 @@
 
     function tab(k) {
       playSnd('click');
-      const map = { test:"viewTest", atlas:"viewAtlas", sim:"viewSim", daySim:"viewDaySim", aiSearch:"viewAiSearch", examHub:"viewExamHub", flagQuiz:"viewFlagQuiz", socialHub:"viewSocialHub", cvHub:"viewCvHub", pulse:"viewPulse", guideHub:"viewGuideHub" };
-      const btns = { test:"tbTest", atlas:"tbAtlas", sim:"tbSim", daySim:"tbDaySim", aiSearch:"tbAiSearch", examHub:"tbExamHub", flagQuiz:"tbFlagQuiz", socialHub:"tbSocialHub", cvHub:"tbCvHub", pulse:"tbPulse", guideHub:"tbGuideHub" };
+      const map = { test:"viewTest", atlas:"viewAtlas", sim:"viewSim", daySim:"viewDaySim", aiSearch:"viewAiSearch", examHub:"viewExamHub", flagQuiz:"viewFlagQuiz", cvPulseHub:"viewCvPulseHub", guideHub:"viewGuideHub" };
+      const btns = { test:"tbTest", atlas:"tbAtlas", sim:"tbSim", daySim:"tbDaySim", aiSearch:"tbAiSearch", examHub:"tbExamHub", flagQuiz:"tbFlagQuiz", cvPulseHub:"tbCvPulseHub", guideHub:"tbGuideHub" };
       Object.keys(map).forEach(x => {
         document.getElementById(map[x]).style.display = x === k ? "block" : "none";
         document.getElementById(btns[x]).className = x === k ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow" : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/60 text-slate-400";
       });
       if (k === 'atlas') { applyAtlasFilters(); initWorldUniMap(); }
       if (k === 'flagQuiz' && fqIdx === 0 && !fqDone) renderFlagQuestion();
-      if (k === 'pulse') renderSchoolPulse();
-      if (k === 'cvHub') { generateStudentCV(); renderAntiBurnout(); }
+      if (k === 'cvPulseHub') { generateStudentCV(); renderAntiBurnout(); renderSchoolPulse(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function applyTheme(t) { document.body.className = `flex flex-col justify-between pb-24 md:pb-12 relative ${t === 'liquid' ? 'theme-liquid' : (t === 'biowave' ? 'theme-biowave' : '')}`; }
-    function toggleSupportChat() { supportChatBox.classList.toggle("hidden"); }
-    function sendSupportMessage() {
-      const txt = supportInput.value.trim(); if (!txt) return;
-      supportMessages.innerHTML += `<div class="p-2 rounded-xl bg-indigo-600/30 text-white text-right ml-6">${txt}</div>`;
-      supportInput.value = "";
-      setTimeout(() => { supportMessages.innerHTML += `<div class="p-2 rounded-xl bg-purple-950/40 text-slate-300 mr-6">Принято! Каждый ваш ответ сохраняется в базу автоматически.</div>`; }, 400);
-    }
+    function applyTheme(t) { document.body.className = `flex flex-col justify-between pb-24 md:pb-12 relative ${devilChaosMode ? 'devil-chaos ' : ''}${t === 'liquid' ? 'theme-liquid' : (t === 'biowave' ? 'theme-biowave' : '')}`; }
 
     // ГЛАВНЫЙ ЦВЕТОВОЙ ТЕСТ + ШЕСТИУГОЛЬНЫЙ РАДАР
     function pickColor(s, c, el) {
@@ -2471,13 +2643,15 @@
 
     function downloadPass() {
       if (!curRes) return;
+      const displayName = (user && user.name && user.role !== 'admin') ? user.name : "Участник исследования";
       const cv = document.createElement("canvas"); cv.width = 800; cv.height = 400; const x = cv.getContext("2d");
       x.fillStyle = "#0f172a"; x.fillRect(0,0,800,400); x.fillStyle = "#c084fc"; x.font = "bold 32px sans-serif"; x.fillText(curRes.title, 40, 120);
-      x.fillStyle = "#fff"; x.font = "18px sans-serif"; x.fillText(`${user?user.name:"Участник"} • ${curRes.chosen.join(" + ")}`, 40, 170);
+      x.fillStyle = "#fff"; x.font = "18px sans-serif"; x.fillText(`${displayName} • ${curRes.chosen.join(" + ")}`, 40, 170);
       const a = document.createElement("a"); a.download = `Pass_${curRes.title}.png`; a.href = cv.toDataURL(); a.click();
     }
     function generatePdfReport() {
       if (!curRes) return;
+      const displayName = (user && user.name && user.role !== 'admin') ? `${user.name} (${user.roleTxt})` : "Участник исследования 2026";
       const radarCanvas = document.getElementById("archetypeRadarCanvas");
       const radarImg = radarCanvas ? radarCanvas.toDataURL("image/png") : "";
       const w = window.open("", "_blank");
@@ -2486,12 +2660,12 @@
         <style>body{font-family:sans-serif;padding:30px;color:#0f172a;max-width:800px;margin:auto;line-height:1.5}h1{color:#4f46e5;margin-bottom:4px}.box{border:1px solid #cbd5e1;border-radius:12px;padding:15px;margin-top:15px;background:#f8fafc}</style>
         </head><body>
         <h1>Цветовой профиль: ${curRes.title}</h1>
-        <p><strong>Участник:</strong> ${user ? `${user.name} (${user.roleTxt})` : "Участник 2026"} | <strong>Спектр:</strong> ${curRes.chosen.join(" + ")}</p>
+        <p><strong>Участник:</strong> ${displayName} | <strong>Спектр:</strong> ${curRes.chosen.join(" + ")}</p>
         <div class="box" style="display:flex;align-items:center;gap:20px">
           <div style="flex:1"><p>${curRes.desc}</p><p><strong>Зона риска выгорания:</strong> ${curRes.burnout}</p></div>
           ${radarImg ? `<img src="${radarImg}" style="width:200px;background:#0f172a;border-radius:12px;padding:8px"/>` : ''}
         </div>
-        <div class="box"><strong>Подходящие профессии:</strong><ul>${curRes.topSalaries.map(s=>`<li>${s.job} — ${s.sal}</li>`).join("")}</ul></div>
+        <div class="box"><strong>Подходящие профессии (рыночная вилка):</strong><ul>${curRes.topSalaries.map(s=>`<li>${s.job} — ${s.sal}</li>`).join("")}</ul></div>
         <div class="box"><strong>Рекомендованные ВУЗы:</strong><ul>${curRes.unis.map(u=>`<li>${u.n} (${u.c}) — ${u.d}</li>`).join("")}</ul></div>
         <button onclick="window.print()" style="margin-top:20px;padding:10px 20px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">Сохранить как PDF / Печать</button>
         </body></html>
@@ -2568,7 +2742,7 @@
       }
     }
 
-    // НАВИГАТОР ПРОФЕССИЙ
+    // НАВИГАТОР ПРОФЕССИЙ (РЕАЛЬНЫЕ ДИАПАЗОНЫ ЗАРПЛАТ ОТ НАСТОЯЩЕГО МИНИМУМА ДО МАКСИМУМА)
     function quickCareer(n) { aiCareerInput.value = n; analyzeCustomCareer(); }
     function analyzeCustomCareer(silent = false) {
       if (!silent) unlockBadge("b_nav");
@@ -2578,13 +2752,13 @@
         syncUserRecord();
       }
       aiCareerTitle.textContent = `Профессия: ${q}`;
-      let dna = "🔵 Синий + 🟢 Зеленый + ⚪ Белый", sal = "160 000 – 380 000 ₽ / мес", desc = "Системная аналитика и управление проектами.", w = { communicator:15, investor:20, activist:20, architect:20, leader:15, guardian:10 };
+      let dna = "🔵 Синий + 🟢 Зеленый + ⚪ Белый", sal = "45 000 – 450 000 ₽ / мес", desc = "Системная аналитика и управление проектами.", w = { communicator:15, investor:20, activist:20, architect:20, leader:15, guardian:10 };
       let uIndices = [9, 12, 1];
-      if (low.includes("хирург")||low.includes("врач")||low.includes("кардио")) { dna = "🔵 Синий + 🟠 Оранжевый + 🟤 Коричневый"; sal = "220 000 – 650 000 ₽ / мес"; desc = "Высокоточная медицина, диагностика и клиническая практика."; w = { communicator:5, investor:5, activist:45, architect:5, leader:5, guardian:35 }; uIndices = [10, 8, 2]; }
-      else if (low.includes("програм")||low.includes("ai")||low.includes("it")||low.includes("архитектор")) { dna = "🔵 Синий + 🟠 Оранжевый + ⚪ Белый"; sal = "280 000 – 750 000 ₽ / мес"; desc = "Создание сложных программных и инженерных систем, нейросетей, кибербезопасности и робототехники."; w = { communicator:5, investor:10, activist:20, architect:55, leader:5, guardian:5 }; uIndices = [13, 14, 4]; }
-      else if (low.includes("дипломат")||low.includes("медиа")) { dna = "🟡 Желтый + 🟣 Фиолетовый + ⚪ Белый"; sal = "200 000 – 500 000 ₽ / мес"; desc = "Международные переговоры, дипломатия и медиакоммуникации."; w = { communicator:55, investor:5, activist:5, architect:5, leader:25, guardian:5 }; uIndices = [11, 12, 1]; }
-      else if (low.includes("инвест")||low.includes("банк")) { dna = "🔴 Красный + 🟢 Зеленый + ⚫ Черный"; sal = "300 000 – 850 000 ₽ / мес"; desc = "Управление капиталом, инвестициями и финансовый аудит."; w = { communicator:10, investor:55, activist:5, architect:10, leader:15, guardian:5 }; uIndices = [12, 3, 16]; }
-      else if (low.includes("повар")||low.includes("шеф")) { dna = "🟠 Оранжевый + 🔴 Красный + 🟤 Коричневый"; sal = "170 000 – 450 000 ₽ / мес"; desc = "Гастрономическое искусство, управление кухней и индустрия сервиса."; w = { communicator:10, investor:5, activist:55, architect:5, leader:15, guardian:10 }; uIndices = [6, 7, 2]; }
+      if (low.includes("хирург")||low.includes("врач")||low.includes("кардио")) { dna = "🔵 Синий + 🟠 Оранжевый + 🟤 Коричневый"; sal = "45 000 – 650 000 ₽ / мес"; desc = "Высокоточная медицина, диагностика и клиническая практика (от ординатора/врача поликлиники до заведующего отделением)."; w = { communicator:5, investor:5, activist:45, architect:5, leader:5, guardian:35 }; uIndices = [10, 8, 2]; }
+      else if (low.includes("програм")||low.includes("ai")||low.includes("it")||low.includes("архитектор")) { dna = "🔵 Синий + 🟠 Оранжевый + ⚪ Белый"; sal = "70 000 – 900 000 ₽ / мес"; desc = "Создание программных и инженерных систем, нейросетей, кибербезопасности и робототехники (от Junior до Principal/CTO)."; w = { communicator:5, investor:10, activist:20, architect:55, leader:5, guardian:5 }; uIndices = [13, 14, 4]; }
+      else if (low.includes("дипломат")||low.includes("медиа")) { dna = "🟡 Желтый + 🟣 Фиолетовый + ⚪ Белый"; sal = "45 000 – 550 000 ₽ / мес"; desc = "Международные переговоры, дипломатия и медиакоммуникации (от атташе/редактора до директора департамента)."; w = { communicator:55, investor:5, activist:5, architect:5, leader:25, guardian:5 }; uIndices = [11, 12, 1]; }
+      else if (low.includes("инвест")||low.includes("банк")) { dna = "🔴 Красный + 🟢 Зеленый + ⚫ Черный"; sal = "60 000 – 1 200 000 ₽ / мес"; desc = "Управление капиталом, инвестициями и финансовый аудит (от младшего аналитика до управляющего директора фонда)."; w = { communicator:10, investor:55, activist:5, architect:10, leader:15, guardian:5 }; uIndices = [12, 3, 16]; }
+      else if (low.includes("повар")||low.includes("шеф")) { dna = "🟠 Оранжевый + 🔴 Красный + 🟤 Коричневый"; sal = "40 000 – 550 000 ₽ / мес"; desc = "Гастрономическое искусство, управление кухней и индустрия сервиса (от повара-стажёра до бренд-шефа холдинга)."; w = { communicator:10, investor:5, activist:55, architect:5, leader:15, guardian:10 }; uIndices = [6, 7, 2]; }
       aiColorDNA.textContent = dna; aiCareerSalary.textContent = sal; aiCareerAnalysis.textContent = desc;
 
       const labels = {
@@ -2655,7 +2829,7 @@
       duelResultBox.classList.remove("hidden");
       syncUserRecord({ duelLog: `Друг: ${t} (прогноз: ${g1}/${g2}/${g3})` });
 
-      if (godAlwaysWinDuel) { duelResultBadge.textContent = "3 из 3 (Root)!"; duelResultText.textContent = `Угадано для ${t}!`; return; }
+      if (godAlwaysWinDuel) { duelResultBadge.textContent = "3 из 3 (God Mode)!"; duelResultText.textContent = `Угадано для ${t}!`; return; }
       const m = cache.find(r => r.name && r.name.toLowerCase().includes(t.toLowerCase()));
       if (!m) { duelResultBadge.textContent = "Не найден"; duelResultText.textContent = "Участник еще не проходил тест."; duelBreakdown.textContent = ""; }
       else {
@@ -2666,7 +2840,7 @@
       }
     }
 
-    // ОБЪЯВЛЕНИЯ И РЕДАКТОР УЧАСТНИКОВ В • SYS
+    // ОБЪЯВЛЕНИЯ И СВЕРХМОЩНЫЙ РЕЖИМ БОГА И ДЬЯВОЛА В • SYS
     function publishSiteBanner() {
       const txt = sysBannerInput.value.trim(); if (!txt) return alert("Введите текст!");
       const bannerObj = { text: txt, theme: sysBannerTheme.value };
@@ -2679,6 +2853,61 @@
       const themes = { indigo: "bg-indigo-600 text-white", emerald: "bg-emerald-600 text-white", amber: "bg-amber-500 text-slate-950", rose: "bg-rose-600 text-white" };
       globalSiteBanner.className = `w-full py-2.5 px-4 text-center text-xs sm:text-sm font-bold z-50 border-b border-white/20 shadow-lg ${themes[b.theme] || themes.indigo}`;
       globalBannerText.textContent = `📢 ${b.text}`; globalSiteBanner.classList.remove("hidden");
+    }
+
+    function godUnlockAllEverything() {
+      BADGES_META.forEach(b => unlockedBadges[b.id] = true);
+      unlockedBadges["god_xp"] = true;
+      localStorage.setItem("cp2026_badges", JSON.stringify(unlockedBadges));
+      updateBadgesUI(); playSnd('success');
+      alert("⚡ РЕЖИМ БОГА: Открыты все 10 достижений и начислено 9999 XP!");
+    }
+
+    function godAutoCompleteProfile() {
+      picks = { set1: "Синий", set2: "Оранжевый", set3: "Белый" };
+      calculate(true);
+      godUnlockAllEverything();
+      alert("⚡ РЕЖИМ БОГА: Весь профиль и радар автоматически рассчитаны!");
+    }
+
+    function godBoostAllUsers() {
+      cache.forEach(u => {
+        u.matchRate = "100%";
+        u.daySimLog = "Высший пилотаж (100%)";
+        u.flagsLog = "10 из 10 (Гранд-мастер)";
+      });
+      localStorage.setItem("cp2026_cache", JSON.stringify(cache));
+      renderAdminTable(); playSnd('success');
+      alert("⚡ РЕЖИМ БОГА: Всем участникам в базе выставлены максимальные 100% результаты!");
+    }
+
+    function devilToggleChaosMode() {
+      devilChaosMode = !devilChaosMode;
+      document.getElementById("devilChaosStatus").textContent = devilChaosMode ? "ВКЛ" : "Выкл";
+      document.body.classList.toggle("devil-chaos", devilChaosMode);
+      playSnd('click');
+    }
+
+    function devilShuffleAllUsers() {
+      const s1 = ["Красный", "Желтый", "Синий"], s2 = ["Зеленый", "Фиолетовый", "Оранжевый"], s3 = ["Белый", "Черный", "Коричневый"];
+      const archs = ["КОММУНИКАТОР", "ИНВЕСТОР", "АКТИВИСТ", "АРХИТЕКТОР", "ЛИДЕР-СТРАТЕГ", "ХРАНИТЕЛЬ"];
+      cache.forEach(u => {
+        u.set1 = s1[Math.floor(Math.random() * 3)];
+        u.set2 = s2[Math.floor(Math.random() * 3)];
+        u.set3 = s3[Math.floor(Math.random() * 3)];
+        u.archetype = archs[Math.floor(Math.random() * 6)];
+      });
+      localStorage.setItem("cp2026_cache", JSON.stringify(cache));
+      renderAdminTable(); populateSysUserEditor(); playSnd('click');
+      alert("😈 РЕЖИМ ДЬЯВОЛА: Все цветовые спектры участников в локальной базе перемешаны!");
+    }
+
+    function godExportJsonBackup() {
+      const backup = { cache, supportTickets, savedUnisList, unlockedBadges, date: new Date().toISOString() };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+      a.download = "GodBackup_ColorProf_2026.json";
+      a.click();
     }
 
     function populateSysUserEditor() {
@@ -2733,13 +2962,8 @@
     }
     function godToggleLiveEdit() { godEditableMode = !godEditableMode; document.body.contentEditable = godEditableMode; }
     function godToggleAlwaysWinDuel() { godAlwaysWinDuel = !godAlwaysWinDuel; godDuelStatus.textContent = godAlwaysWinDuel ? "Вкл" : "Выкл"; }
-    function godAddMockData() {
-      cache.unshift({ date:new Date().toLocaleDateString("ru-RU"), updatedAt:Date.now(), name:"Смирнов Алексей", classGroup:"7Е", set1:"Синий", set2:"Оранжевый", set3:"Коричневый", archetype:"АКТИВИСТ", akiraLog:"АКТИВИСТ (180 XP)", daySimLog:"Кардиохирург: Высший пилотаж (95%)", searches:"AI-Архитектор", examsLog:"Проф. математика, Информатика (~246 б.)", flagsLog:"9 из 10 (Эксперт)", duelLog:"Друг: Морозова (2/3)", compLog:"Активист + Архитектор (98%)" });
-      localStorage.setItem("cp2026_cache", JSON.stringify(cache)); renderAdminTable(); populateSysUserEditor();
-    }
     function godClearAllData() { cache = []; localStorage.setItem("cp2026_cache", "[]"); renderAdminTable(); populateSysUserEditor(); }
     function godResetLocalStorage() { localStorage.clear(); location.reload(); }
-    function godDumpMemory() { alert(`Личностей в базе: ${CELEBRITIES_600.length} | ВУЗов на карте: ${ATLAS_DATA.length} | Участников: ${cache.length}`); }
     function exportToCSV() {
       const header = "\uFEFFДата;Имя;Класс;Архетип;Цвета;Акира;Симулятор_1дня;Профессии;ОГЭ_ЕГЭ;Флаги;Дуэль;Синергия\n";
       const rows = cache.map(r => `${r.date};${r.name};${r.classGroup};${r.archetype};${r.set1}/${r.set2}/${r.set3};${r.akiraLog||''};${r.daySimLog||''};${r.searches||''};${r.examsLog||''};${r.flagsLog||''};${r.duelLog||''};${r.compLog||''}`).join("\n");
@@ -2870,12 +3094,13 @@
       try { const savedLog = JSON.parse(localStorage.getItem("cp2026_session_log")); if (savedLog) Object.assign(userSessionLog, savedLog); } catch(e){}
       try { const savedUnis = JSON.parse(localStorage.getItem("cp2026_saved_unis")); if (Array.isArray(savedUnis)) savedUnisList = savedUnis; } catch(e){}
       try { const savedBest = JSON.parse(localStorage.getItem("cp2026_daysim_best")); if (savedBest) daySimBestScores = savedBest; } catch(e){}
+      try { const savedTickets = JSON.parse(localStorage.getItem("cp2026_support_tickets")); if (savedTickets && typeof savedTickets === 'object') supportTickets = savedTickets; } catch(e){}
 
       updateBadgesUI();
       updateSavedUnisUI();
       populateDaySimSelect();
       buildCelebrities600(); renderCelebritiesList();
-      buildAtlas1100(); applyAtlasFilters(); calcComp(true); calcFamilyProfile(); initAkiraInterview(); startDaySim('surgeon'); runExamCalc(true); renderGradeRoadmap('7'); renderOlympCase(); analyzeCustomCareer(true); initFlagQuiz(); renderAntiBurnout();
+      buildAtlas1100(); applyAtlasFilters(); calcComp(true); calcFamilyProfile(); initAkiraInterview(); startDaySim('surgeon'); runExamCalc(true); renderGradeRoadmap('5'); renderOlympCase(); analyzeCustomCareer(true); initFlagQuiz(); renderAntiBurnout();
       loadData();
 
       try {
@@ -2903,9 +3128,9 @@
       } catch(e){}
 
       try { const s = JSON.parse(localStorage.getItem("cp2026_user")); if (s && s.name) { user = s; if (s.role==='admin') isAdmin = true; applyUserToUI(); authModal.style.display = "none"; } } catch(e){}
+      renderSupportTicketsUI();
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll); else initAll();
   </script>
 </body>
 </html>
- 
